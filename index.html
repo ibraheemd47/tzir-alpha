@@ -331,6 +331,32 @@ section.statement{background:linear-gradient(135deg,#0B2A3A,#0A0F1A)}
 #toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:26;background:rgba(18,28,46,.96);color:#E8EEF6;border:1px solid rgba(140,175,220,.35);border-radius:12px;padding:10px 16px;font:500 15px Heebo,Arial,sans-serif;direction:rtl;display:none;max-width:90vw;text-align:center}
 #toast.on{display:block}
 @media (prefers-reduced-motion:reduce){.zoom{transition:none}.zoom:hover{transform:none}}
+/* entry screen */
+#gate{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:16px;background:radial-gradient(circle at 70% 20%,rgba(34,211,238,.16),transparent 55%),#05080F;font-family:Heebo,Arial,sans-serif;direction:rtl;color:#E8EEF6}
+#gate.on{display:flex}
+.gate-card{width:min(560px,100%);display:flex;flex-direction:column;gap:14px}
+.gate-brand{margin:0;color:#F5A524;font-weight:700;font-size:16px}
+#gate h1{font-size:clamp(30px,6vw,46px);font-weight:800;letter-spacing:0;margin:0 0 6px;line-height:1.1}
+.gate-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gate-opts[hidden]{display:none}
+.gopt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:20px;border-radius:18px;background:#121C2E;border:1px solid rgba(140,175,220,.25);transition:border-color .15s,background .15s}
+.gopt:hover,.gopt:focus-visible{border-color:#22D3EE;background:#14233A}
+.gopt b{font-size:24px}
+.gopt span{font-size:15px;color:#9AABC2;line-height:1.4}
+.gopt.pres b{color:#F5A524}
+#gate-form{display:flex;flex-direction:column;gap:10px}
+#gate-form[hidden]{display:none}
+#gate-form label{font-size:16px;color:#9AABC2}
+.gate-row{display:flex;gap:10px}
+#gate-code{flex:1;min-width:0;font:700 24px 'JetBrains Mono',monospace;letter-spacing:2px;text-transform:uppercase;padding:12px 16px;border-radius:12px;border:1px solid rgba(140,175,220,.35);background:#0A0F1A;color:#E8EEF6;text-align:center}
+#gate-code:focus{outline:2px solid #22D3EE;outline-offset:1px}
+.gate-row button{all:unset;cursor:pointer;padding:12px 22px;border-radius:12px;background:#22D3EE;color:#06222A;font-weight:800;font-size:18px}
+.gate-row button:disabled{opacity:.5;cursor:wait}
+.gate-row button:focus-visible{outline:2px solid #E8EEF6}
+#gate-err{min-height:22px;margin:0;color:#FFB86B;font-size:15px}
+.gate-back{all:unset;cursor:pointer;color:#9AABC2;font-size:15px;align-self:flex-start}
+.gate-back:hover,.gate-back:focus-visible{color:#E8EEF6;text-decoration:underline}
+@media (max-width:480px){.gate-opts{grid-template-columns:1fr}}
 </style></head><body>
 <div id="bar"></div>
 <div id="stage"><section class="slide" id="cover" data-transition="fade" style="padding:128px">
@@ -415,7 +441,7 @@ f();
 </div>
 <p class="pipe-note" style="position:absolute;left:960px;top:876px;width:832px;margin:0"><span>●</span> השלבים הכתומים נכללים בגרסת האלפא</p>
 <aside>גרסת האלפא מוכיחה נתיב אחד מלא במערכת, על נתונים מדומים: מהגדרת בתי הספר והתוכניות, דרך זמינות המדריך והגעתו לבית הספר, ועד אישור הנוכחות. השלבים הכתומים הם חלק מהאלפא.</aside>
-<div class="qr-card"><div class="qr-box"><svg class="qrsvg" role="img" aria-label="קוד QR למצגת" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" class="segno"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#0a0f1a" d="M2 2.5h7m3 0h1m2 0h3m3 0h1m2 0h7m-29 1h1m5 0h1m1 0h1m1 0h1m2 0h8m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m3 0h2m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m4 0h1m2 0h2m2 0h1m3 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m2 0h1m1 0h3m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h2m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-19 1h1m1 0h2m1 0h3m2 0h1m-21 1h1m1 0h1m1 0h1m1 0h1m6 0h1m1 0h3m2 0h1m3 0h1m2 0h1m-28 1h1m1 0h2m3 0h1m2 0h1m1 0h1m4 0h2m1 0h3m2 0h1m2 0h1m-29 1h2m2 0h3m1 0h1m3 0h1m1 0h1m1 0h1m3 0h1m2 0h2m1 0h3m-27 1h1m1 0h1m4 0h5m3 0h2m1 0h2m1 0h1m3 0h1m-26 1h1m1 0h1m1 0h1m3 0h2m1 0h1m3 0h1m1 0h4m2 0h1m1 0h2m-29 1h1m3 0h1m3 0h4m1 0h1m2 0h2m3 0h2m2 0h1m2 0h1m-27 1h2m2 0h6m2 0h1m2 0h2m2 0h2m2 0h1m1 0h2m-28 1h2m2 0h1m3 0h2m2 0h3m1 0h1m2 0h1m2 0h1m1 0h1m1 0h1m-27 1h1m2 0h1m1 0h1m3 0h1m1 0h7m2 0h3m1 0h1m1 0h2m-24 1h1m4 0h2m4 0h1m4 0h2m2 0h2m1 0h1m-29 1h1m2 0h4m1 0h3m2 0h1m2 0h2m2 0h3m4 0h2m-28 1h1m3 0h1m3 0h2m1 0h3m2 0h1m1 0h2m2 0h1m1 0h1m1 0h1m-28 1h1m1 0h1m1 0h3m2 0h3m2 0h2m1 0h1m2 0h5m-17 1h1m2 0h1m1 0h1m2 0h1m3 0h1m3 0h1m1 0h3m-29 1h7m3 0h1m3 0h1m1 0h1m1 0h3m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m3 0h1m2 0h1m1 0h6m3 0h2m-26 1h1m1 0h3m1 0h1m1 0h5m1 0h1m2 0h1m2 0h5m-25 1h1m1 0h3m1 0h1m2 0h1m2 0h2m2 0h1m2 0h1m3 0h2m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h2m1 0h1m5 0h1m1 0h2m2 0h3m2 0h1m-29 1h1m5 0h1m3 0h2m1 0h2m1 0h5m1 0h1m4 0h1m-28 1h7m1 0h1m2 0h1m3 0h8m4 0h2"/></svg></div><div><p class="qr-t">צפו במצגת בטלפון</p><p class="qr-u">ibraheemd47.github.io/tzir-alpha/</p></div></div>
+<div class="qr-card"><div class="qr-box"><svg class="qrsvg" role="img" aria-label="קוד QR למצגת" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" class="segno"><path fill="#fff" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#0a0f1a" d="M2 2.5h7m3 0h1m2 0h3m2 0h3m2 0h1m2 0h7m-33 1h1m5 0h1m1 0h1m1 0h2m1 0h6m3 0h2m2 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h2m2 0h3m1 0h1m1 0h1m1 0h1m3 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h1m2 0h1m2 0h1m4 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m4 0h1m1 0h3m2 0h2m2 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m2 0h2m2 0h1m5 0h2m3 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-24 1h5m3 0h2m1 0h1m1 0h2m-23 1h3m1 0h2m2 0h1m1 0h8m2 0h1m8 0h2m-31 1h5m2 0h1m2 0h6m2 0h3m1 0h1m2 0h2m1 0h2m1 0h1m-32 1h3m2 0h4m1 0h2m2 0h2m1 0h1m1 0h1m2 0h7m1 0h2m-30 1h1m1 0h1m2 0h1m1 0h2m3 0h2m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m-30 1h1m1 0h2m2 0h1m3 0h1m1 0h1m1 0h3m1 0h2m2 0h1m1 0h2m2 0h2m1 0h1m-25 1h2m4 0h3m1 0h1m1 0h1m4 0h2m1 0h1m1 0h1m1 0h1m-32 1h2m3 0h2m1 0h2m2 0h5m1 0h2m4 0h1m1 0h2m2 0h1m-29 1h1m1 0h2m2 0h2m1 0h1m1 0h2m4 0h4m2 0h2m1 0h1m1 0h1m-29 1h3m1 0h2m1 0h2m1 0h1m1 0h1m1 0h1m3 0h3m2 0h2m1 0h3m-30 1h2m1 0h2m4 0h2m2 0h1m2 0h1m3 0h6m1 0h2m2 0h1m-30 1h2m1 0h3m1 0h1m1 0h2m1 0h1m2 0h1m1 0h2m2 0h1m1 0h3m1 0h2m-31 1h2m1 0h1m2 0h1m2 0h1m2 0h1m1 0h2m2 0h1m8 0h1m3 0h1m-31 1h2m2 0h1m2 0h1m3 0h1m1 0h1m1 0h5m7 0h4m-33 1h1m1 0h1m2 0h1m2 0h2m1 0h2m2 0h1m3 0h2m2 0h2m1 0h2m1 0h1m2 0h1m-29 1h3m1 0h1m1 0h5m1 0h1m5 0h2m3 0h6m-32 1h1m1 0h1m1 0h1m2 0h2m1 0h2m7 0h1m2 0h1m3 0h1m1 0h1m1 0h2m-33 1h1m2 0h6m1 0h1m4 0h3m1 0h2m1 0h1m1 0h5m2 0h2m-25 1h4m2 0h2m1 0h1m1 0h2m3 0h1m3 0h2m-30 1h7m3 0h3m2 0h1m3 0h1m2 0h3m1 0h1m1 0h1m-29 1h1m5 0h1m1 0h2m1 0h1m5 0h2m1 0h5m3 0h3m-31 1h1m1 0h3m1 0h1m4 0h1m1 0h1m2 0h3m2 0h1m1 0h6m1 0h3m-33 1h1m1 0h3m1 0h1m1 0h2m3 0h5m4 0h1m1 0h1m2 0h1m2 0h3m-33 1h1m1 0h3m1 0h1m1 0h4m5 0h1m2 0h3m1 0h1m1 0h2m1 0h2m-31 1h1m5 0h1m1 0h2m1 0h1m2 0h1m3 0h2m4 0h1m2 0h2m3 0h1m-33 1h7m3 0h2m1 0h2m2 0h2m1 0h4m4 0h1m1 0h1"/></svg></div><div><p class="qr-t">צפו במצגת בטלפון</p><p class="qr-u">ibraheemd47.github.io/tzir-alpha/</p></div></div>
 </section>
 <section id="scope" class="slide alt" data-transition="fade">
 <div class="grid-h"></div>
@@ -1084,13 +1110,16 @@ f();
 <p>שיבוץ</p>
 <p>תכנון</p>
 </div>
-<div class="qr-card"><div class="qr-box"><svg class="qrsvg" role="img" aria-label="קוד QR למצגת" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" class="segno"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#0a0f1a" d="M2 2.5h7m3 0h1m2 0h3m3 0h1m2 0h7m-29 1h1m5 0h1m1 0h1m1 0h1m2 0h8m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m3 0h2m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m4 0h1m2 0h2m2 0h1m3 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m2 0h1m1 0h3m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h2m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-19 1h1m1 0h2m1 0h3m2 0h1m-21 1h1m1 0h1m1 0h1m1 0h1m6 0h1m1 0h3m2 0h1m3 0h1m2 0h1m-28 1h1m1 0h2m3 0h1m2 0h1m1 0h1m4 0h2m1 0h3m2 0h1m2 0h1m-29 1h2m2 0h3m1 0h1m3 0h1m1 0h1m1 0h1m3 0h1m2 0h2m1 0h3m-27 1h1m1 0h1m4 0h5m3 0h2m1 0h2m1 0h1m3 0h1m-26 1h1m1 0h1m1 0h1m3 0h2m1 0h1m3 0h1m1 0h4m2 0h1m1 0h2m-29 1h1m3 0h1m3 0h4m1 0h1m2 0h2m3 0h2m2 0h1m2 0h1m-27 1h2m2 0h6m2 0h1m2 0h2m2 0h2m2 0h1m1 0h2m-28 1h2m2 0h1m3 0h2m2 0h3m1 0h1m2 0h1m2 0h1m1 0h1m1 0h1m-27 1h1m2 0h1m1 0h1m3 0h1m1 0h7m2 0h3m1 0h1m1 0h2m-24 1h1m4 0h2m4 0h1m4 0h2m2 0h2m1 0h1m-29 1h1m2 0h4m1 0h3m2 0h1m2 0h2m2 0h3m4 0h2m-28 1h1m3 0h1m3 0h2m1 0h3m2 0h1m1 0h2m2 0h1m1 0h1m1 0h1m-28 1h1m1 0h1m1 0h3m2 0h3m2 0h2m1 0h1m2 0h5m-17 1h1m2 0h1m1 0h1m2 0h1m3 0h1m3 0h1m1 0h3m-29 1h7m3 0h1m3 0h1m1 0h1m1 0h3m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m3 0h1m2 0h1m1 0h6m3 0h2m-26 1h1m1 0h3m1 0h1m1 0h5m1 0h1m2 0h1m2 0h5m-25 1h1m1 0h3m1 0h1m2 0h1m2 0h2m2 0h1m2 0h1m3 0h2m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h2m1 0h1m5 0h1m1 0h2m2 0h3m2 0h1m-29 1h1m5 0h1m3 0h2m1 0h2m1 0h5m1 0h1m4 0h1m-28 1h7m1 0h1m2 0h1m3 0h8m4 0h2"/></svg></div><div><p class="qr-t">צפו במצגת בטלפון</p><p class="qr-u">ibraheemd47.github.io/tzir-alpha/</p></div></div>
+<div class="qr-card"><div class="qr-box"><svg class="qrsvg" role="img" aria-label="קוד QR למצגת" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" class="segno"><path fill="#fff" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#0a0f1a" d="M2 2.5h7m3 0h1m2 0h3m2 0h3m2 0h1m2 0h7m-33 1h1m5 0h1m1 0h1m1 0h2m1 0h6m3 0h2m2 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h2m2 0h3m1 0h1m1 0h1m1 0h1m3 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h1m2 0h1m2 0h1m4 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m4 0h1m1 0h3m2 0h2m2 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m2 0h2m2 0h1m5 0h2m3 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-24 1h5m3 0h2m1 0h1m1 0h2m-23 1h3m1 0h2m2 0h1m1 0h8m2 0h1m8 0h2m-31 1h5m2 0h1m2 0h6m2 0h3m1 0h1m2 0h2m1 0h2m1 0h1m-32 1h3m2 0h4m1 0h2m2 0h2m1 0h1m1 0h1m2 0h7m1 0h2m-30 1h1m1 0h1m2 0h1m1 0h2m3 0h2m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m-30 1h1m1 0h2m2 0h1m3 0h1m1 0h1m1 0h3m1 0h2m2 0h1m1 0h2m2 0h2m1 0h1m-25 1h2m4 0h3m1 0h1m1 0h1m4 0h2m1 0h1m1 0h1m1 0h1m-32 1h2m3 0h2m1 0h2m2 0h5m1 0h2m4 0h1m1 0h2m2 0h1m-29 1h1m1 0h2m2 0h2m1 0h1m1 0h2m4 0h4m2 0h2m1 0h1m1 0h1m-29 1h3m1 0h2m1 0h2m1 0h1m1 0h1m1 0h1m3 0h3m2 0h2m1 0h3m-30 1h2m1 0h2m4 0h2m2 0h1m2 0h1m3 0h6m1 0h2m2 0h1m-30 1h2m1 0h3m1 0h1m1 0h2m1 0h1m2 0h1m1 0h2m2 0h1m1 0h3m1 0h2m-31 1h2m1 0h1m2 0h1m2 0h1m2 0h1m1 0h2m2 0h1m8 0h1m3 0h1m-31 1h2m2 0h1m2 0h1m3 0h1m1 0h1m1 0h5m7 0h4m-33 1h1m1 0h1m2 0h1m2 0h2m1 0h2m2 0h1m3 0h2m2 0h2m1 0h2m1 0h1m2 0h1m-29 1h3m1 0h1m1 0h5m1 0h1m5 0h2m3 0h6m-32 1h1m1 0h1m1 0h1m2 0h2m1 0h2m7 0h1m2 0h1m3 0h1m1 0h1m1 0h2m-33 1h1m2 0h6m1 0h1m4 0h3m1 0h2m1 0h1m1 0h5m2 0h2m-25 1h4m2 0h2m1 0h1m1 0h2m3 0h1m3 0h2m-30 1h7m3 0h3m2 0h1m3 0h1m2 0h3m1 0h1m1 0h1m-29 1h1m5 0h1m1 0h2m1 0h1m5 0h2m1 0h5m3 0h3m-31 1h1m1 0h3m1 0h1m4 0h1m1 0h1m2 0h3m2 0h1m1 0h6m1 0h3m-33 1h1m1 0h3m1 0h1m1 0h2m3 0h5m4 0h1m1 0h1m2 0h1m2 0h3m-33 1h1m1 0h3m1 0h1m1 0h4m5 0h1m2 0h3m1 0h1m1 0h2m1 0h2m-31 1h1m5 0h1m1 0h2m1 0h1m2 0h1m3 0h2m4 0h1m2 0h2m3 0h1m-33 1h7m3 0h2m1 0h2m2 0h2m1 0h4m4 0h1m1 0h1"/></svg></div><div><p class="qr-t">צפו במצגת בטלפון</p><p class="qr-u">ibraheemd47.github.io/tzir-alpha/</p></div></div>
 </section>
 
 </div>
 <div id="notes"></div>
+<div id="gate" class="on" role="dialog" aria-modal="true" aria-labelledby="gate-t"><div class="gate-card"><p class="gate-brand">ציר · גרסת אלפא</p><h1 id="gate-t">איך תרצו לצפות?</h1>
+<div id="gate-opts" class="gate-opts"><button type="button" class="gopt" data-act="viewer"><b>צופה</b><span>עוקבים אחרי המציג, ואפשר גם לדפדף לבד</span></button><button type="button" class="gopt pres" data-act="presenter"><b>מציג</b><span>שולטים בשקפים של כל הצופים. נדרש קוד</span></button></div>
+<form id="gate-form" hidden><label for="gate-code">קוד מציג</label><div class="gate-row"><input id="gate-code" autocomplete="off" autocapitalize="characters" spellcheck="false" dir="ltr" placeholder="XXXX-XXXX"><button type="submit">כניסה</button></div><p id="gate-err" role="alert"></p><button type="button" class="gate-back" data-act="back">→ חזרה</button></form></div></div>
 <div id="lb" role="dialog" aria-modal="true" aria-labelledby="lb-cap"><div class="lb-top"><p id="lb-cap"></p><p class="lb-hint">גללו לראות את כל העמוד · Esc לסגירה</p><button class="xbtn" id="lb-x" type="button" aria-label="סגירה">✕</button></div><div class="lb-scroll"><img id="lb-img" alt=""></div></div>
-<div id="qr" role="dialog" aria-modal="true" aria-label="קוד QR למצגת"><div class="qr-big"><svg class="qrsvg" role="img" aria-label="קוד QR למצגת" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" class="segno"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#0a0f1a" d="M2 2.5h7m3 0h1m2 0h3m3 0h1m2 0h7m-29 1h1m5 0h1m1 0h1m1 0h1m2 0h8m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m3 0h2m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m4 0h1m2 0h2m2 0h1m3 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m2 0h1m1 0h3m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h2m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-19 1h1m1 0h2m1 0h3m2 0h1m-21 1h1m1 0h1m1 0h1m1 0h1m6 0h1m1 0h3m2 0h1m3 0h1m2 0h1m-28 1h1m1 0h2m3 0h1m2 0h1m1 0h1m4 0h2m1 0h3m2 0h1m2 0h1m-29 1h2m2 0h3m1 0h1m3 0h1m1 0h1m1 0h1m3 0h1m2 0h2m1 0h3m-27 1h1m1 0h1m4 0h5m3 0h2m1 0h2m1 0h1m3 0h1m-26 1h1m1 0h1m1 0h1m3 0h2m1 0h1m3 0h1m1 0h4m2 0h1m1 0h2m-29 1h1m3 0h1m3 0h4m1 0h1m2 0h2m3 0h2m2 0h1m2 0h1m-27 1h2m2 0h6m2 0h1m2 0h2m2 0h2m2 0h1m1 0h2m-28 1h2m2 0h1m3 0h2m2 0h3m1 0h1m2 0h1m2 0h1m1 0h1m1 0h1m-27 1h1m2 0h1m1 0h1m3 0h1m1 0h7m2 0h3m1 0h1m1 0h2m-24 1h1m4 0h2m4 0h1m4 0h2m2 0h2m1 0h1m-29 1h1m2 0h4m1 0h3m2 0h1m2 0h2m2 0h3m4 0h2m-28 1h1m3 0h1m3 0h2m1 0h3m2 0h1m1 0h2m2 0h1m1 0h1m1 0h1m-28 1h1m1 0h1m1 0h3m2 0h3m2 0h2m1 0h1m2 0h5m-17 1h1m2 0h1m1 0h1m2 0h1m3 0h1m3 0h1m1 0h3m-29 1h7m3 0h1m3 0h1m1 0h1m1 0h3m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m3 0h1m2 0h1m1 0h6m3 0h2m-26 1h1m1 0h3m1 0h1m1 0h5m1 0h1m2 0h1m2 0h5m-25 1h1m1 0h3m1 0h1m2 0h1m2 0h2m2 0h1m2 0h1m3 0h2m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h2m1 0h1m5 0h1m1 0h2m2 0h3m2 0h1m-29 1h1m5 0h1m3 0h2m1 0h2m1 0h5m1 0h1m4 0h1m-28 1h7m1 0h1m2 0h1m3 0h8m4 0h2"/></svg><p>סרקו כדי לצפות במצגת בטלפון</p><p class="u">https://ibraheemd47.github.io/tzir-alpha/</p></div></div>
+<div id="qr" role="dialog" aria-modal="true" aria-label="קוד QR למצגת"><div class="qr-big"><svg class="qrsvg" role="img" aria-label="קוד QR למצגת" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" class="segno"><path fill="#fff" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#0a0f1a" d="M2 2.5h7m3 0h1m2 0h3m2 0h3m2 0h1m2 0h7m-33 1h1m5 0h1m1 0h1m1 0h2m1 0h6m3 0h2m2 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h2m2 0h3m1 0h1m1 0h1m1 0h1m3 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h1m2 0h1m2 0h1m4 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m4 0h1m1 0h3m2 0h2m2 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m2 0h2m2 0h1m5 0h2m3 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-24 1h5m3 0h2m1 0h1m1 0h2m-23 1h3m1 0h2m2 0h1m1 0h8m2 0h1m8 0h2m-31 1h5m2 0h1m2 0h6m2 0h3m1 0h1m2 0h2m1 0h2m1 0h1m-32 1h3m2 0h4m1 0h2m2 0h2m1 0h1m1 0h1m2 0h7m1 0h2m-30 1h1m1 0h1m2 0h1m1 0h2m3 0h2m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m-30 1h1m1 0h2m2 0h1m3 0h1m1 0h1m1 0h3m1 0h2m2 0h1m1 0h2m2 0h2m1 0h1m-25 1h2m4 0h3m1 0h1m1 0h1m4 0h2m1 0h1m1 0h1m1 0h1m-32 1h2m3 0h2m1 0h2m2 0h5m1 0h2m4 0h1m1 0h2m2 0h1m-29 1h1m1 0h2m2 0h2m1 0h1m1 0h2m4 0h4m2 0h2m1 0h1m1 0h1m-29 1h3m1 0h2m1 0h2m1 0h1m1 0h1m1 0h1m3 0h3m2 0h2m1 0h3m-30 1h2m1 0h2m4 0h2m2 0h1m2 0h1m3 0h6m1 0h2m2 0h1m-30 1h2m1 0h3m1 0h1m1 0h2m1 0h1m2 0h1m1 0h2m2 0h1m1 0h3m1 0h2m-31 1h2m1 0h1m2 0h1m2 0h1m2 0h1m1 0h2m2 0h1m8 0h1m3 0h1m-31 1h2m2 0h1m2 0h1m3 0h1m1 0h1m1 0h5m7 0h4m-33 1h1m1 0h1m2 0h1m2 0h2m1 0h2m2 0h1m3 0h2m2 0h2m1 0h2m1 0h1m2 0h1m-29 1h3m1 0h1m1 0h5m1 0h1m5 0h2m3 0h6m-32 1h1m1 0h1m1 0h1m2 0h2m1 0h2m7 0h1m2 0h1m3 0h1m1 0h1m1 0h2m-33 1h1m2 0h6m1 0h1m4 0h3m1 0h2m1 0h1m1 0h5m2 0h2m-25 1h4m2 0h2m1 0h1m1 0h2m3 0h1m3 0h2m-30 1h7m3 0h3m2 0h1m3 0h1m2 0h3m1 0h1m1 0h1m-29 1h1m5 0h1m1 0h2m1 0h1m5 0h2m1 0h5m3 0h3m-31 1h1m1 0h3m1 0h1m4 0h1m1 0h1m2 0h3m2 0h1m1 0h6m1 0h3m-33 1h1m1 0h3m1 0h1m1 0h2m3 0h5m4 0h1m1 0h1m2 0h1m2 0h3m-33 1h1m1 0h3m1 0h1m1 0h4m5 0h1m2 0h3m1 0h1m1 0h2m1 0h2m-31 1h1m5 0h1m1 0h2m1 0h1m2 0h1m3 0h2m4 0h1m2 0h2m3 0h1m-33 1h7m3 0h2m1 0h2m2 0h2m1 0h4m4 0h1m1 0h1"/></svg><p>סרקו כדי לצפות במצגת בטלפון</p><p class="u">https://ibraheemd47.github.io/tzir-alpha/</p></div></div>
 <div id="aud" aria-label="ניווט במצגת"><button type="button" data-act="prev" aria-label="השקף הקודם">→ הקודם</button><button type="button" class="follow" data-act="follow" hidden></button><button type="button" data-act="next" aria-label="השקף הבא">הבא ←</button></div>
 <div id="toast" role="status"></div>
 
@@ -1117,28 +1146,73 @@ else if(e.key==='f'||e.key==='F'||e.key==='כ'){document.fullscreenElement?docum
 addEventListener('click',e=>{if(e.target.closest('#notes'))return;next()});
 show((parseInt(location.hash.slice(1))||1)-1);
 
-/* ---- zoomable screenshots, QR, and live follow (presenter → audience) ---- */
+/* ---- entry screen, zoomable screenshots, QR, and live follow (signed presenter → viewers) ---- */
 const RELAY='https://ntfy.sh/tzir-alpha-7a3c51ed00ad';
-const PRESENTER=new URLSearchParams(location.search).has('presenter');
+const KEY={"pub": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE294ssX6sLKZeaaB6GhFYwGNzmCNGA2twS/1RQY6DwqQTa5sSTU5PbbgXc9LG7U36F+4PxfgceWvOYargvyANHw==", "salt": "Z1b/4hnjvY6NV4vDqSzwvg==", "iv": "6M3ixpzUw6sw0IhY", "ct": "OIc8xIP2fVwDwtLIGXnkNwZldPx055cGQog2mqSR91eMTYSc4KnrGAimLrYXxnh/Zjoe6w0/CTA5Hn8g8Gf2Bd9XGRkApt9BALTOzCTqHw6a6/UvuhKyQtfxT3pRPzffp1q6j5n66BuJtwqrJ7T3zYXfLjf9WCUdFbjXZacWW9ALGPVri+NoJvYLQS0TwLRlpHGaa0ogZY9x8Q==", "iter": 600000};
+const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),b64e=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+const qs=new URLSearchParams(location.search);
+let PRESENTER=false,signKey=null,pubKey=null,lastT=0;
+const gate=document.getElementById('gate'),gform=document.getElementById('gate-form'),gopts=document.getElementById('gate-opts'),gcode=document.getElementById('gate-code'),gerr=document.getElementById('gate-err');
 const lb=document.getElementById('lb'),lbImg=document.getElementById('lb-img'),lbCap=document.getElementById('lb-cap'),qr=document.getElementById('qr');
 const aud=document.getElementById('aud'),fbtn=aud.querySelector('.follow'),toast=document.getElementById('toast');
 const ZOOMS={};document.querySelectorAll('.zoom').forEach(z=>ZOOMS[z.dataset.id]=z);
-let lbId=null,lbFrom=null,follow=!PRESENTER,live=false,latest=null,lastSent='';
+let lbId=null,lbFrom=null,follow=false,live=false,latest=null,lastSent='';
+function store(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
+function load(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+
+/* entry screen */
+function showForm(on){gopts.hidden=on;gform.hidden=!on;gerr.textContent='';if(on)gcode.focus()}
+function closeGate(){gate.classList.remove('on')}
+async function unlock(code){
+ const raw=new TextEncoder().encode(String(code).toUpperCase().replace(/[^A-Z0-9]/g,''));
+ const base=await crypto.subtle.importKey('raw',raw,'PBKDF2',false,['deriveKey']);
+ const aes=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64d(KEY.salt),iterations:KEY.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+ const pk=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(KEY.iv)},aes,b64d(KEY.ct));
+ return crypto.subtle.importKey('pkcs8',pk,{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
+}
+async function tryCode(code,quiet){
+ const btn=gform.querySelector('[type=submit]');btn.disabled=true;gerr.textContent=quiet?'':'בודקים…';
+ try{signKey=await unlock(code);store('tzir-role','presenter');store('tzir-code',code);startPresenter();closeGate()}
+ catch(e){gerr.textContent=quiet?'':'הקוד שגוי. נסו שוב.';store('tzir-code',null);if(quiet){showForm(true)}else{gcode.select()}}
+ finally{btn.disabled=false}
+}
+function startViewer(){PRESENTER=false;follow=true;store('tzir-role','viewer');closeGate();aud.classList.add('on');updateAud();subscribe();
+ if(matchMedia('(pointer:coarse)').matches&&innerHeight>innerWidth)say('טיפ: סובבו את הטלפון לרוחב כדי לראות את השקפים גדולים יותר.',5000)}
+function startPresenter(){PRESENTER=true;follow=false;aud.classList.remove('on');document.getElementById('live-ui').textContent='  ·  ● LIVE: presenting';lastSent='';broadcast();
+ if(!startPresenter.t)startPresenter.t=setInterval(()=>{lastSent='';broadcast()},120000);say('אתם המציגים: כל מעבר שקף מגיע לצופים.')}
+gform.addEventListener('submit',e=>{e.preventDefault();if(gcode.value.trim())tryCode(gcode.value.trim(),false)});
+
+/* screenshots and QR */
 function openLb(id,user){const z=ZOOMS[id];if(!z)return;lbId=id;lbFrom=user?z:null;lbImg.src=z.dataset.full;lbImg.alt=z.querySelector('img').alt;lbImg.style.maxWidth=z.dataset.w+'px';lbCap.textContent=z.dataset.cap;lb.classList.add('on');lb.querySelector('.lb-scroll').scrollTop=0;document.getElementById('lb-x').focus({preventScroll:true});broadcast()}
 function closeLb(){if(!lbId)return;lbId=null;lb.classList.remove('on');if(lbFrom)lbFrom.focus({preventScroll:true});lbFrom=null;broadcast()}
 function toggleQr(on){qr.classList.toggle('on',on===undefined?!qr.classList.contains('on'):on)}
 function say(t,ms){toast.textContent=t;toast.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>toast.classList.remove('on'),ms||3500)}
-function broadcast(){if(!PRESENTER)return;const m=JSON.stringify({s:cur,f:step,z:lbId});if(m===lastSent)return;lastSent=m;fetch(RELAY,{method:'POST',body:m}).catch(()=>{})}
+
+/* presenter: every change is signed and sent */
+async function broadcast(){if(!PRESENTER||!signKey)return;const p=JSON.stringify({s:cur,f:step,z:lbId,t:Date.now()});const k=JSON.stringify({s:cur,f:step,z:lbId});if(k===lastSent)return;lastSent=k;
+ try{const g=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},signKey,new TextEncoder().encode(p));fetch(RELAY,{method:'POST',body:JSON.stringify({p,g:b64e(g)})}).catch(()=>{})}catch(e){}}
 const _show=show,_next=next,_prev=prev;
 show=function(i,b){_show(i,b);if(lbId)closeLb();broadcast()};
 next=function(){_next();broadcast()};
 prev=function(){_prev();broadcast()};
+
+/* viewers: only signed messages move the slides */
 function goTo(s,f){s=Math.max(0,Math.min(S.length-1,s|0));if(s!==cur)show(s);const fr=frags(S[cur]);f=Math.max(0,Math.min(fr.length,f|0));fr.forEach((x,i)=>x.classList.toggle('visible',i<f));step=f}
 function apply(m){if(!m||!follow)return;goTo(m.s,m.f);if(m.z&&ZOOMS[m.z]){if(lbId!==m.z)openLb(m.z,false)}else if(lbId)closeLb()}
 function updateAud(){fbtn.hidden=!live;fbtn.classList.toggle('on',follow);fbtn.classList.toggle('off',!follow);fbtn.textContent=follow?'עוקבים אחרי המציג':'חזרה למציג';fbtn.setAttribute('aria-pressed',String(follow))}
 function userNav(){if(!PRESENTER&&follow&&live){follow=false;updateAud();say('דפדוף חופשי. לחצו על ״חזרה למציג״ כדי לחזור לשקף שלו.')}}
-function onMsg(raw){let m;try{m=JSON.parse(raw)}catch(e){return}if(typeof m!=='object'||m===null)return;latest=m;if(!live){live=true;updateAud()}apply(m)}
+async function onMsg(raw){let w,m;try{w=JSON.parse(raw);m=JSON.parse(w.p)}catch(e){return}
+ if(!m||typeof m!=='object'||typeof m.t!=='number'||m.t<=lastT)return;
+ try{pubKey=pubKey||await crypto.subtle.importKey('spki',b64d(KEY.pub),{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+  if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pubKey,b64d(w.g),new TextEncoder().encode(w.p)))return}catch(e){return}
+ if(m.t<=lastT)return;lastT=m.t;latest=m;if(!live){live=true;updateAud()}apply(m)}
+function subscribe(){if(subscribe.on)return;subscribe.on=true;
+ fetch(RELAY+'/json?poll=1&since=6h').then(r=>r.ok?r.text():'').then(async t=>{const l=t.trim().split('\n').filter(Boolean);for(const x of l){try{await onMsg(JSON.parse(x).message)}catch(e){}}}).catch(()=>{});
+ try{const es=new EventSource(RELAY+'/sse');es.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.event==='message')onMsg(d.message)}catch(x){}}}catch(e){}}
+
+/* input */
 addEventListener('click',e=>{const t=e.target;
+ if(gate.classList.contains('on')){const b=t.closest('#gate [data-act]');if(b){const a=b.dataset.act;if(a==='viewer')startViewer();else if(a==='presenter')showForm(true);else if(a==='back')showForm(false)}e.stopImmediatePropagation();return}
  if(lb.classList.contains('on')){if(t.closest('#lb-x')||!t.closest('#lb-img'))closeLb();e.stopImmediatePropagation();return}
  if(qr.classList.contains('on')){toggleQr(false);e.stopImmediatePropagation();return}
  const z=t.closest('.zoom');if(z){openLb(z.dataset.id,true);e.stopImmediatePropagation();return}
@@ -1147,18 +1221,19 @@ addEventListener('click',e=>{const t=e.target;
  if(!PRESENTER)e.stopImmediatePropagation();
 },true);
 addEventListener('keydown',e=>{
+ if(gate.classList.contains('on')){if(e.key==='Escape'&&!gform.hidden){e.preventDefault();showForm(false)}e.stopImmediatePropagation();return}
  if(lb.classList.contains('on')){if(e.key==='Escape'){e.preventDefault();closeLb()}e.stopImmediatePropagation();return}
  if(qr.classList.contains('on')){if(['Escape','q','Q','/'].includes(e.key)){e.preventDefault();toggleQr(false)}e.stopImmediatePropagation();return}
  if(e.key==='q'||e.key==='Q'||e.key==='/'){e.preventDefault();toggleQr(true);e.stopImmediatePropagation();return}
  if(document.activeElement&&document.activeElement.classList.contains('zoom')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openLb(document.activeElement.dataset.id,true);e.stopImmediatePropagation();return}
  if(['ArrowRight','ArrowDown','PageDown',' ','Enter','ArrowLeft','ArrowUp','PageUp','Backspace','Home','End'].includes(e.key))userNav();
 },true);
-if(PRESENTER){document.getElementById('live-ui').textContent='  ·  ● LIVE: broadcasting';lastSent='';broadcast();setInterval(()=>{lastSent='';broadcast()},120000)}
-else{
- aud.classList.add('on');updateAud();
- fetch(RELAY+'/json?poll=1&since=6h').then(r=>r.ok?r.text():'').then(t=>{const l=t.trim().split('\n').filter(Boolean);if(l.length){try{onMsg(JSON.parse(l[l.length-1]).message)}catch(e){}}}).catch(()=>{});
- try{const es=new EventSource(RELAY+'/sse');es.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.event==='message')onMsg(d.message)}catch(x){}}}catch(e){}
- if(matchMedia('(pointer:coarse)').matches&&innerHeight>innerWidth)say('טיפ: סובבו את הטלפון לרוחב כדי לראות את השקפים גדולים יותר.',5000);
-}
+
+/* start: ?view skips the entry screen; ?presenter opens the code form; a reload keeps the role */
+const role=load('tzir-role'),saved=load('tzir-code');
+if(qs.has('view'))startViewer();
+else if(role==='presenter'&&saved){showForm(true);gcode.value=saved;tryCode(saved,true)}
+else if(role==='viewer')startViewer();
+else if(qs.has('presenter'))showForm(true);
 </script>
 </body></html>
