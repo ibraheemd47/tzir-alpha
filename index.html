@@ -1,0 +1,1164 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ציר · גרסת אלפא</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300..900&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;background:#05080F;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+#stage>section{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden}
+#stage>section:not(.on){display:none !important}
+section aside{display:none}
+h1{font-size:96px;font-weight:600}h2{font-size:64px;font-weight:600}h3{font-size:44px;font-weight:600}
+.xi{display:block}
+.ico .xi{width:40px;height:40px;color:var(--cyan)}
+.ico.amb .xi{color:var(--amber)}.ico.gry .xi{color:var(--muted)}
+.row .ico .xi{width:34px;height:34px}.srow .ico .xi{width:28px;height:28px}
+.ui{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);font:14px/1 Consolas,monospace;color:#6F8199;opacity:.0;transition:opacity .3s;z-index:9;direction:ltr}
+body:hover .ui{opacity:.8}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:34vh;overflow:auto;background:rgba(5,8,15,.94);border-top:1px solid #22D3EE55;color:#D3DEEC;font:20px/1.5 Heebo,Arial,sans-serif;padding:18px 28px;direction:rtl;display:none;z-index:10;white-space:pre-wrap}
+#notes.on{display:block}
+#bar{position:fixed;left:0;top:0;height:3px;background:linear-gradient(90deg,#F5A524,#22D3EE);z-index:9;transition:width .3s}
+
+:root{
+  --bg:#0A0F1A; --bg2:#0E1626; --panel:#121C2E; --panel2:#17233A;
+  --line:rgba(140,175,220,.16); --ink:#E8EEF6; --muted:#9AABC2; --dim:#6F8199;
+  --cyan:#22D3EE; --cyan-deep:#0E7490; --amber:#F5A524;
+  --mono:'JetBrains Mono','Courier New',monospace;
+}
+body{font-family:'Heebo',Arial,sans-serif;color:var(--ink);direction:rtl;text-align:right}
+section{padding:128px 128px 160px;background:var(--bg);color:var(--ink);direction:rtl;text-align:right;line-height:1.35}
+section.alt{background:var(--bg2)}
+
+/* blueprint grid backdrop */
+.grid-h{position:absolute;left:0;top:0;width:1920px;height:1080px;background:repeating-linear-gradient(0deg,rgba(120,165,215,.06) 0px,rgba(120,165,215,.06) 1px,transparent 1px,transparent 64px)}
+.grid-v{position:absolute;left:0;top:0;width:1920px;height:1080px;background:repeating-linear-gradient(90deg,rgba(120,165,215,.06) 0px,rgba(120,165,215,.06) 1px,transparent 1px,transparent 64px)}
+.glow{position:absolute;width:1100px;height:1100px;border-radius:50%;background:radial-gradient(rgba(34,211,238,.14),rgba(34,211,238,0) 70%)}
+.glow.amber{background:radial-gradient(rgba(245,165,36,.10),rgba(245,165,36,0) 70%)}
+
+/* type scale: 200 / 64 / 40 / 30 / 24 */
+h1{font-size:200px;font-weight:900;line-height:1;letter-spacing:-4px;color:var(--ink);margin:0}
+h2{font-size:64px;font-weight:800;line-height:1.1;letter-spacing:-1px;color:var(--ink);margin:0}
+h3{font-size:30px;font-weight:700;line-height:1.25;color:var(--ink);margin:0}
+.eyebrow{font-family:var(--mono);font-size:24px;font-weight:700;letter-spacing:1px;color:var(--cyan);margin:0 0 12px}
+.sub{font-size:30px;color:var(--muted);margin:12px 0 0;font-weight:400}
+.small{font-size:24px;color:var(--muted);margin:0}
+.mono{font-family:var(--mono)}
+
+.foot{position:absolute;left:128px;bottom:64px;width:1664px;display:flex;justify-content:space-between;align-items:center}
+.foot .brand{font-size:24px;color:var(--dim);margin:0}
+.foot .pg{font-family:var(--mono);font-size:24px;color:var(--dim);margin:0}
+
+/* motion */
+@keyframes rise{from{opacity:0;transform:translateY(28px)}}
+@keyframes fadein{from{opacity:0}}
+@keyframes fill{from{transform:translateX(100%)}}
+@keyframes grow{from{transform:scaleY(0)}}
+.rise{animation:rise .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 110ms)}
+.fade{animation:fadein .9s ease-out both;animation-delay:calc(var(--i,0) * 110ms)}
+.fragment{opacity:0;transform:translateY(20px);transition:opacity .45s ease,transform .45s ease}
+.fragment.visible{opacity:1;transform:none}
+
+@property --n { syntax: '<integer>'; inherits: false; initial-value: 0 }
+@keyframes count { from { --n: 0 } }
+.n { animation: count 1.4s ease-out both }
+
+/* chips / pills */
+.chip{font-size:24px;font-weight:600;padding:6px 18px;border-radius:999px;margin:0;line-height:1.3}
+.chip.mod{background:rgba(34,211,238,.14);color:#9FEFFB;border:1px solid rgba(34,211,238,.45)}
+.chip.cross{background:rgba(245,165,36,.10);color:#FFD08A;border:1px solid rgba(245,165,36,.55)}
+.pill{font-size:24px;font-weight:700;padding:4px 18px;border-radius:999px;margin:0;text-align:center;line-height:1.3}
+.pill.ok{background:var(--cyan);color:#06222A}
+.pill.part{background:var(--amber);color:#2A1A02}
+.pill.plan{border:1px solid rgba(154,171,194,.5);color:var(--muted)}
+
+/* icon chip */
+.ico{width:72px;height:72px;border-radius:18px;background:rgba(34,211,238,.10);border:1px solid rgba(34,211,238,.35);display:flex;align-items:center;justify-content:center;flex:none}
+.ico x-icon{width:40px;height:40px;color:var(--cyan)}
+.ico.amb{background:rgba(245,165,36,.10);border:1px solid rgba(245,165,36,.4)}
+.ico.amb x-icon{color:var(--amber)}
+.ico.gry{background:rgba(154,171,194,.08);border:1px solid rgba(154,171,194,.3)}
+.ico.gry x-icon{color:var(--muted)}
+
+/* ---------- cover ---------- */
+.cover-col{width:860px;display:flex;flex-direction:column}
+.cover-col .eyebrow{color:var(--amber)}
+.cover-title{font-size:260px;font-weight:900;line-height:1;letter-spacing:-6px;margin:0;color:var(--ink)}
+.cover-sub{font-size:40px;font-weight:500;line-height:1.3;color:#D3DEEC;margin:16px 0 0}
+.cover-meta{font-family:var(--mono);font-size:24px;color:var(--muted);margin:24px 0 0}
+.pipe{margin-top:64px;width:820px}
+.pipe-labels{display:flex;direction:ltr;width:820px}
+.pipe-labels p{width:164px;text-align:center;font-size:26px;font-weight:700;margin:6px 0 0;color:var(--amber)}
+.pipe-labels p.off{color:var(--muted)}
+.pipe-note{font-size:24px;color:var(--muted);margin:14px 0 0}
+.pipe-note span{color:var(--amber)}
+
+/* ---------- scope (layers) ---------- */
+.layers{display:flex;flex-direction:column;gap:28px;margin-top:56px}
+.layer{display:flex;gap:20px;align-items:stretch}
+.layer-tag{width:250px;flex:none;border-left:none;padding:18px 0 0;display:flex;flex-direction:column}
+.layer-tag .eyebrow{margin:0}
+.layer-tag h3{font-size:30px;margin-top:4px}
+.tile{flex:1;display:flex;align-items:center;gap:20px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:34px 28px}
+.tile p{font-size:30px;font-weight:600;margin:0;color:var(--ink)}
+.layer.l2 .tile{background:#14203A}
+.layer.l3 .tile{background:#172744}
+.flowbar{height:4px;margin:0 270px 0 0;background:linear-gradient(270deg,rgba(34,211,238,.8),rgba(245,165,36,.8))}
+
+/* ---------- ui screens ---------- */
+.screens{display:flex;gap:28px;margin-top:36px;height:620px}
+.phone{width:330px;flex:none;display:flex;flex-direction:column;gap:14px}
+.phone-frame{background:#05080F;border:2px solid #2A3A55;border-radius:44px;padding:16px;display:flex}
+.phone-frame img{width:294px;height:516px;object-fit:contain;border-radius:28px;background:#FFFFFF}
+.wins{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.wcol{display:flex;flex-direction:column;gap:22px}
+.win{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.win-bar{height:34px;background:#1A2740;display:flex;align-items:center;gap:8px;padding:0 16px;direction:ltr}
+.dot{width:12px;height:12px;border-radius:50%;background:#3B4C68}
+.win img{width:100%;object-fit:contain;background:#F7F8FA}
+.cap{display:flex;align-items:center;gap:12px}
+.cap .role{font-size:24px;font-weight:700;padding:2px 14px;border-radius:8px;margin:0}
+.cap .role.c{background:rgba(245,165,36,.16);color:#FFD08A}
+.cap .role.g{background:rgba(34,211,238,.14);color:#9FEFFB}
+.cap .what{font-size:24px;color:#C9D6E8;margin:0}
+
+/* ---------- out of scope ---------- */
+.lanes{display:flex;gap:28px;margin-top:40px;align-items:stretch}
+.lane{display:flex;flex-direction:column;gap:14px}
+.lane-head{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.lane-head .tag{font-family:var(--mono);font-size:24px;font-weight:700;padding:4px 16px;border-radius:8px;margin:0}
+.lane-head h3{font-size:30px}
+.tag.a{background:var(--amber);color:#2A1A02}
+.tag.v{background:rgba(34,211,238,.16);color:#9FEFFB;border:1px solid rgba(34,211,238,.5)}
+.tag.f{border:1px dashed rgba(154,171,194,.6);color:var(--muted)}
+.alpha-core{width:420px;flex:none;background:linear-gradient(180deg,rgba(245,165,36,.16),rgba(245,165,36,.03));border:1px solid rgba(245,165,36,.45);border-radius:20px;padding:32px;display:flex;flex-direction:column;gap:18px}
+.alpha-core .big{font-family:var(--mono);font-size:64px;font-weight:700;color:var(--amber);margin:0;line-height:1}
+.alpha-core p{font-size:26px;margin:0;color:#E2D5BF}
+.row{display:flex;align-items:center;gap:18px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 20px}
+.row .ico{width:60px;height:60px;border-radius:14px}
+.row .ico x-icon{width:34px;height:34px}
+.row .txt{display:flex;flex-direction:column}
+.row .txt h3{font-size:28px}
+.row .txt p{font-size:24px;color:var(--muted);margin:2px 0 0}
+.row.ghost{background:transparent;border:1px dashed rgba(154,171,194,.45)}
+
+/* ---------- team ---------- */
+.team{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:24px;margin-top:36px}
+.mem{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:14px}
+.mem-top{display:flex;align-items:center;gap:18px}
+.av{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#22D3EE,#0E7490);display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 0 0 6px rgba(34,211,238,.12)}
+.av p{font-size:40px;font-weight:800;color:#04161C;margin:0}
+.mem-top h3{font-size:40px;font-weight:800}
+.mem-top .role-l{font-size:24px;color:var(--amber);margin:2px 0 0}
+.mlabel{font-family:var(--mono);font-size:24px;color:var(--dim);margin:10px 0 0;letter-spacing:1px}
+.chips{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.legend{display:flex;gap:28px;align-items:center;margin-top:18px}
+.legend p{margin:0}
+
+/* ---------- status ---------- */
+.stat-wrap{display:flex;gap:40px;margin-top:36px}
+.bars{flex:1;display:flex;flex-direction:column;gap:12px}
+.bar-row{display:flex;align-items:center;gap:22px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 22px}
+.bar-row .nm{width:260px;flex:none;display:flex;flex-direction:column}
+.bar-row .nm h3{font-size:28px}
+.bar-row .nm p{font-size:24px;color:var(--muted);margin:0}
+.track{flex:1;height:16px;border-radius:999px;background:#1E2B44;overflow:hidden;display:flex;justify-content:flex-start}
+.fillb{height:16px;border-radius:999px;background:linear-gradient(270deg,#F5A524,#FFB84D);animation:fill 1.3s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(300ms + var(--i,0) * 90ms)}
+.fillb.done{background:linear-gradient(270deg,#22D3EE,#67E8F9)}
+.pct{width:96px;flex:none;font-family:var(--mono);font-size:30px;font-weight:700;color:var(--amber);margin:0;text-align:left}
+.pct.done{color:var(--cyan)}
+.pct.zero{color:var(--dim)}
+.kpis{width:440px;flex:none;display:flex;flex-direction:column;gap:20px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px 28px;display:flex;flex-direction:column}
+.kpi .v{font-family:var(--mono);font-size:64px;font-weight:700;line-height:1.05;margin:0;color:var(--ink)}
+.kpi p{font-size:24px;color:var(--muted);margin:6px 0 0}
+.gauge{position:relative;width:440px;height:300px;background:var(--panel);border:1px solid var(--line);border-radius:20px}
+
+/* ---------- tests ---------- */
+.tstats{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:22px;margin-top:36px}
+.ts{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 26px;display:flex;flex-direction:column}
+.ts .v{font-family:var(--mono);font-size:64px;font-weight:700;color:var(--cyan);margin:0;line-height:1.05}
+.ts h3{font-size:28px;margin-top:4px}
+.ts p{font-size:24px;color:var(--muted);margin:4px 0 0}
+.ci-panel{position:absolute;box-sizing:border-box;background:#070B14;border:1px solid rgba(34,211,238,.35);border-radius:20px;padding:22px 28px}
+.ci-panel .hd{font-size:30px;font-weight:700;margin:0}
+.ci-panel .ln{font-size:24px;color:var(--muted);margin:0}
+.ci-panel .ln.ok{color:#7EE8F5}
+.notyet{position:absolute;box-sizing:border-box;border:1px dashed rgba(245,165,36,.6);border-radius:20px;padding:22px 28px;display:flex;flex-direction:column;gap:10px}
+.notyet .hd{font-size:30px;font-weight:700;color:var(--amber);margin:0 0 4px}
+.notyet ul{margin:0;padding:0 28px 0 0;font-size:24px;color:#D3DEEC;line-height:1.5}
+.notyet li{color:var(--amber)}
+
+/* ---------- security ---------- */
+.sec-sum{display:flex;gap:22px;align-items:stretch;margin-top:24px}
+.shield{width:120px;flex:none;display:flex;align-items:center;justify-content:center}
+.sumbox{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px 26px;display:flex;align-items:center;gap:20px}
+.sumbox .v{font-family:var(--mono);font-size:56px;font-weight:700;margin:0;line-height:1}
+.sumbox .v.ok{color:var(--cyan)}
+.sumbox .v.part{color:var(--amber)}
+.sumbox .v.plan{color:var(--muted)}
+.sumbox p{font-size:26px;margin:0;color:#D3DEEC}
+.sec-rows{display:flex;flex-direction:column;margin-top:14px}
+.srow{display:flex;align-items:center;gap:20px;padding:4px 6px;border-bottom:1px solid var(--line)}
+.srow .ico{width:44px;height:44px;border-radius:10px}
+.srow .ico x-icon{width:28px;height:28px}
+.srow h3{width:400px;flex:none;font-size:28px}
+.srow .d{flex:1;font-size:24px;color:var(--muted);margin:0}
+.srow .pill{width:120px;flex:none}
+
+/* ---------- ux statement ---------- */
+section.statement{background:linear-gradient(135deg,#0B2A3A,#0A0F1A)}
+.st-title{font-size:200px;font-weight:900;line-height:1;letter-spacing:-5px;margin:0}
+
+/* ---------- timeline ---------- */
+.tl-legend{display:flex;gap:36px;margin-top:18px;align-items:center}
+.lg{display:flex;align-items:center;gap:12px}
+.lg .d1{width:22px;height:22px;border-radius:50%;background:var(--cyan)}
+.lg .d2{width:22px;height:22px;border-radius:50%;background:var(--amber)}
+.lg p{font-size:24px;color:var(--muted);margin:0}
+.tl{position:relative;width:1664px;height:560px;margin-top:64px}
+.tl-line{position:absolute;left:0;top:266px;width:1664px;height:4px;border-radius:4px;background:linear-gradient(270deg,#22D3EE,#F5A524)}
+.ms{position:absolute;width:290px;height:280px;display:flex;flex-direction:column;align-items:center}
+.ms.up{top:0;justify-content:flex-end}
+.ms.dn{top:256px;justify-content:flex-start}
+.ms .card{flex:none;box-sizing:border-box;width:290px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 20px;display:flex;flex-direction:column;gap:4px}
+.ms.course .card{border:2px solid rgba(34,211,238,.7);background:#0F2233}
+.ms .dt{font-family:var(--mono);font-size:32px;font-weight:700;color:var(--amber);margin:0}
+.ms.course .dt{color:var(--cyan)}
+.ms .t{font-size:26px;font-weight:600;color:var(--ink);margin:0;line-height:1.3}
+.ms .who{font-size:24px;color:var(--dim);margin:4px 0 0}
+.ms .stem{flex:none;width:2px;height:22px;background:rgba(154,171,194,.5)}
+.ms .nd{flex:none;width:24px;height:24px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 6px rgba(245,165,36,.18)}
+.ms.course .nd{background:var(--cyan);box-shadow:0 0 0 6px rgba(34,211,238,.2)}
+
+/* ---------- thanks ---------- */
+.thanks-title{font-size:240px;font-weight:900;line-height:1;letter-spacing:-6px;margin:0}
+.thanks-q{font-size:64px;font-weight:300;color:var(--cyan);margin:8px 0 0}
+.names{display:flex;gap:18px;margin-top:40px}
+.names p{font-size:30px;font-weight:600;padding:8px 24px;border:1px solid var(--line);border-radius:999px;background:var(--panel);margin:0}
+
+/* ---------- fixes ---------- */
+.eyebrow{font-family:'Heebo',Arial,sans-serif;letter-spacing:0}
+.cover-meta{font-family:'Heebo',Arial,sans-serif}
+
+/* ---------- ui shots (zoomable) ---------- */
+.shots{display:flex;gap:28px;margin-top:30px;height:650px}
+.shot{margin:0;display:flex;flex-direction:column;gap:12px;min-width:0}
+.phone-shot{width:330px;flex:none}
+.wide{flex:1.3}
+.shot-col{flex:1;display:flex;flex-direction:column;gap:18px;min-width:0}
+.zoom{all:unset;box-sizing:border-box;position:relative;display:block;width:100%;overflow:hidden;cursor:zoom-in;background:#fff;border-radius:16px;border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.35);transition:transform .2s ease,box-shadow .2s ease}
+.zoom:hover{transform:translateY(-4px);box-shadow:0 0 0 3px rgba(34,211,238,.65),0 18px 40px rgba(0,0,0,.35)}
+.zoom:focus-visible{outline:3px solid var(--cyan);outline-offset:4px}
+.zoom img{display:block;width:100%;height:100%;object-fit:cover}
+.phone-zoom{height:588px;border-radius:44px;border:12px solid #05080F;box-shadow:0 0 0 2px #2A3A55,0 18px 40px rgba(0,0,0,.4)}
+.wide .zoom{height:588px}
+.shot-col .zoom{height:262px}
+.zhint{position:absolute;left:14px;bottom:14px;display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(5,8,15,.82);color:#E8EEF6;font-size:22px;font-weight:600;direction:rtl;opacity:.85}
+.zoom:hover .zhint{opacity:1;background:var(--cyan-deep)}
+.shot .cap{min-height:40px}
+
+/* ---------- ux: how ---------- */
+.uxg{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px}
+.uxc{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px 28px;display:flex;flex-direction:column;gap:12px}
+.uxc-top{display:flex;align-items:center;gap:18px}
+.uxc-top .ico{width:60px;height:60px;border-radius:14px}
+.uxc-top .ico .xi{width:32px;height:32px}
+.uxc h3{font-size:30px}
+.uxc-d{font-size:24px;color:#C9D6E8;margin:0;line-height:1.45}
+.proof{font-size:22px;color:#7EE8F5;margin:auto 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.proof span{font-weight:800;margin-left:6px}
+
+/* ---------- ux: testing with users ---------- */
+.uxt{display:flex;gap:28px;margin-top:40px;align-items:stretch}
+.uxt-col{display:flex;flex-direction:column;gap:18px}
+.rounds{width:560px;flex:none}
+.tasks{flex:1}
+.goals{width:440px;flex:none}
+.round{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px 28px;display:flex;flex-direction:column;gap:8px}
+.round.ghost{background:transparent;border:1px dashed rgba(154,171,194,.45)}
+.round-h{display:flex;align-items:center;gap:14px}
+.round .tag{font-size:24px;font-weight:700;padding:4px 16px;border-radius:8px;margin:0}
+.round-d{font-size:26px;font-weight:700;color:var(--amber);margin:0}
+.round.ghost .round-d{color:var(--muted)}
+.round h3{font-size:30px}
+.round p:last-child{font-size:24px;color:#C9D6E8;margin:0;line-height:1.45}
+.col-h{font-size:26px;color:var(--muted);font-weight:700}
+.tlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.tlist li{display:flex;align-items:center;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.tn{width:44px;height:44px;flex:none;border-radius:50%;background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.45);color:#9FEFFB;font-family:var(--mono);font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.tlist p{font-size:26px;margin:0}
+.goal{background:linear-gradient(180deg,rgba(245,165,36,.14),rgba(245,165,36,.03));border:1px solid rgba(245,165,36,.45);border-radius:18px;padding:16px 24px}
+.gv{font-family:var(--mono);font-size:52px;font-weight:700;color:var(--amber);margin:0;line-height:1.1}
+.gv span{font-family:'Heebo',sans-serif;font-size:32px}
+.goal p:last-child{font-size:24px;color:#E2D5BF;margin:4px 0 0}
+.uxt-note{position:absolute;right:128px;bottom:120px;font-size:24px;color:var(--muted);margin:0}
+.uxt-note b{color:var(--ink);font-weight:700}
+
+/* ---------- QR ---------- */
+.qr-card{position:absolute;left:128px;top:870px;display:flex;align-items:center;gap:20px;background:rgba(8,16,30,.85);border:1px solid rgba(34,211,238,.35);border-radius:18px;padding:12px 22px 12px 12px}
+.qr-box{width:124px;height:124px;background:#fff;border-radius:10px;padding:4px;flex:none}
+.qrsvg{display:block;width:100%;height:100%}
+.qr-t{font-size:26px;font-weight:700;margin:0;color:var(--ink)}
+.qr-u{font-family:var(--mono);font-size:20px;color:var(--muted);margin:4px 0 0;direction:ltr;text-align:right}
+
+/* ---------- overlays (outside the scaled stage) ---------- */
+#lb,#qr{position:fixed;inset:0;z-index:30;display:none;background:rgba(5,8,15,.95);font-family:Heebo,Arial,sans-serif;direction:rtl}
+#lb.on{display:flex;flex-direction:column}
+.lb-top{display:flex;align-items:center;gap:16px;padding:12px 18px;color:#E8EEF6}
+#lb-cap{flex:1;margin:0;font-size:clamp(15px,2vw,22px);font-weight:600}
+.lb-hint{margin:0;font-size:14px;color:#9AABC2}
+.xbtn{all:unset;cursor:pointer;width:44px;height:44px;flex:none;border-radius:50%;border:1px solid rgba(232,238,246,.35);color:#E8EEF6;display:flex;align-items:center;justify-content:center;font-size:22px}
+.xbtn:hover,.xbtn:focus-visible{background:rgba(34,211,238,.2);border-color:#22D3EE}
+.lb-scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 12px 90px;display:flex;justify-content:center;align-items:flex-start}
+#lb-img{display:block;width:100%;height:auto;border-radius:12px;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#qr.on{display:flex;align-items:center;justify-content:center}
+.qr-big{background:#fff;border-radius:28px;padding:28px;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:92vw}
+.qr-big .qrsvg{width:min(62vh,80vw);height:auto}
+.qr-big p{margin:0;color:#0A0F1A;font-size:clamp(16px,2.4vw,30px);font-weight:700}
+.qr-big .u{font-family:'JetBrains Mono',monospace;font-weight:400;direction:ltr;font-size:clamp(13px,1.8vw,22px);color:#3B4C68}
+
+/* audience bar */
+#aud{position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:25;display:none;gap:8px;direction:rtl;font:600 15px Heebo,Arial,sans-serif}
+#aud.on{display:flex}
+#aud button{all:unset;cursor:pointer;padding:10px 16px;border-radius:999px;background:rgba(18,28,46,.94);border:1px solid rgba(140,175,220,.35);color:#E8EEF6;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+#aud button:focus-visible{outline:2px solid #22D3EE}
+#aud .follow[hidden]{display:none}
+#aud .follow.on{border-color:#22D3EE;color:#9FEFFB}
+#aud .follow.on::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#22D3EE;margin-left:8px;box-shadow:0 0 8px #22D3EE;animation:pulse 1.4s ease-in-out infinite alternate}
+#aud .follow.off{background:#F5A524;color:#2A1A02;border-color:#F5A524}
+@keyframes pulse{from{opacity:.35}to{opacity:1}}
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:26;background:rgba(18,28,46,.96);color:#E8EEF6;border:1px solid rgba(140,175,220,.35);border-radius:12px;padding:10px 16px;font:500 15px Heebo,Arial,sans-serif;direction:rtl;display:none;max-width:90vw;text-align:center}
+#toast.on{display:block}
+@media (prefers-reduced-motion:reduce){.zoom{transition:none}.zoom:hover{transform:none}}
+</style></head><body>
+<div id="bar"></div>
+<div id="stage"><section class="slide" id="cover" data-transition="fade" style="padding:128px">
+<div class="grid-h"></div>
+<div class="grid-v"></div>
+<div class="glow" style="left:-80px;top:0px"></div>
+<iframe class="xe" style="position:absolute;left:128px;top:120px;width:640px;height:68px;border:0;background:transparent" sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;
+html,body{margin:0;background:transparent;overflow:hidden}
+.h{box-sizing:border-box;height:64px;width:636px;border:1px solid rgba(34,211,238,.35);border-radius:14px;background:rgba(8,16,30,.75);display:flex;align-items:center;gap:16px;padding:0 18px;font-family:Consolas,&quot;Courier New&quot;,monospace;font-size:24px;color:#9AABC2;direction:ltr}
+.led{width:12px;height:12px;border-radius:50%;background:#22D3EE;box-shadow:0 0 12px #22D3EE;animation:b 1.4s ease-in-out infinite alternate}
+@keyframes b{from{opacity:.35}to{opacity:1}}
+.lv{color:#22D3EE;font-weight:700}
+.sep{width:1px;height:30px;background:rgba(140,175,220,.25)}
+canvas{width:200px;height:40px}
+.eq{display:flex;gap:4px;align-items:flex-end;height:30px}
+.eq i{display:block;width:6px;background:#F5A524;border-radius:2px;animation:e .9s ease-in-out infinite alternate}
+@keyframes e{from{height:6px}to{height:30px}}
+.ch{color:#C9D6E8}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;h&quot;&gt;&lt;div class=&quot;led&quot;&gt;&lt;/div&gt;&lt;span class=&quot;lv&quot;&gt;LIVE&lt;/span&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;canvas id=&quot;w&quot; width=&quot;400&quot; height=&quot;80&quot;&gt;&lt;/canvas&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;div class=&quot;eq&quot;&gt;&lt;i style=&quot;animation-delay:-.1s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.5s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.3s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.7s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.2s&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;span class=&quot;ch&quot;&gt;BOOT&lt;/span&gt;&lt;span&gt;00/13&lt;/span&gt;&lt;/div&gt;
+&lt;script&gt;
+const c=document.getElementById(&#x27;w&#x27;),x=c.getContext(&#x27;2d&#x27;);let t=0;
+function f(){t+=.05;x.clearRect(0,0,400,80);x.strokeStyle=&#x27;rgba(34,211,238,.18)&#x27;;x.lineWidth=1;for(let i=0;i&lt;400;i+=40){x.beginPath();x.moveTo(i,0);x.lineTo(i,80);x.stroke()}
+x.strokeStyle=&#x27;#22D3EE&#x27;;x.lineWidth=3;x.shadowColor=&#x27;#22D3EE&#x27;;x.shadowBlur=8;x.beginPath();
+for(let i=0;i&lt;=400;i+=4){const k=i/400;const y=40+Math.sin(k*18+t*3)*14*Math.sin(k*3+t)+Math.sin(k*47-t*5)*4;i?x.lineTo(i,y):x.moveTo(i,y)}x.stroke();x.shadowBlur=0;requestAnimationFrame(f)}f();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<iframe class="xe" style="position:absolute;left:40px;top:210px;width:880px;height:700px;border:0;background:transparent" sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;html,body{margin:0;background:transparent;overflow:hidden}canvas{width:880px;height:700px;display:block}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;canvas id=&quot;c&quot; width=&quot;1760&quot; height=&quot;1400&quot;&gt;&lt;/canvas&gt;&lt;script&gt;
+const c=document.getElementById(&#x27;c&#x27;),x=c.getContext(&#x27;2d&#x27;);x.scale(2,2);
+const W=880,H=700,cx=440,cy=330,F=&#x27;&quot;Segoe UI&quot;,&quot;Arial Hebrew&quot;,Arial,sans-serif&#x27;;
+const L=[&#x27;רכזים&#x27;,&#x27;מדריכים&#x27;,&#x27;בתי ספר&#x27;,&#x27;תוכניות&#x27;,&#x27;שעות&#x27;,&#x27;מנהל מחוז&#x27;];
+const N=L.map((t,i)=&gt;{const a=-Math.PI/2+i*Math.PI/3;return{t,x:cx+Math.cos(a)*330,y:cy+Math.sin(a)*235,p:0}});
+const E=[];N.forEach((n,i)=&gt;{E.push([-1,i]);E.push([i,(i+1)%6])});
+const P=[];function spawn(){const e=E[(Math.random()*E.length)|0];P.push({e,t:0,s:.004+Math.random()*.006,r:Math.random()&lt;.5,c:Math.random()&lt;.65?&#x27;#22D3EE&#x27;:&#x27;#F5A524&#x27;})}
+for(let i=0;i&lt;14;i++){spawn();P[i].t=Math.random()}
+function pt(k){return k&lt;0?{x:cx,y:cy}:N[k]}
+let hubP=0,T=0;
+function f(){T+=1;x.clearRect(0,0,W,H);
+for(let r=0;r&lt;3;r++){x.save();x.translate(cx,cy);x.rotate((T/600)*(r%2?-1:1));x.strokeStyle=&#x27;rgba(34,211,238,&#x27;+(.22-r*.05)+&#x27;)&#x27;;x.lineWidth=1.2;x.setLineDash([4+r*6,10+r*4]);x.beginPath();x.ellipse(0,0,130+r*70,100+r*52,0,0,Math.PI*2);x.stroke();x.restore()}
+x.setLineDash([]);
+E.forEach(([a,b])=&gt;{const A=pt(a),B=pt(b);x.strokeStyle=a&lt;0?&#x27;rgba(120,175,230,.30)&#x27;:&#x27;rgba(120,175,230,.14)&#x27;;x.lineWidth=a&lt;0?1.6:1.2;x.beginPath();x.moveTo(A.x,A.y);x.lineTo(B.x,B.y);x.stroke()});
+for(let i=P.length-1;i&gt;=0;i--){const p=P[i];p.t+=p.s;const[a,b]=p.e;let A=pt(a),B=pt(b);if(p.r){const q=A;A=B;B=q}
+if(p.t&gt;=1){const tgt=p.r?a:b;if(tgt&lt;0)hubP=1;else N[tgt].p=1;P.splice(i,1);spawn();continue}
+const X=A.x+(B.x-A.x)*p.t,Y=A.y+(B.y-A.y)*p.t;x.shadowColor=p.c;x.shadowBlur=14;x.fillStyle=p.c;x.beginPath();x.arc(X,Y,4.2,0,7);x.fill();x.shadowBlur=0}
+N.forEach(n=&gt;{n.p*=.95;if(n.p&gt;.02){x.strokeStyle=&#x27;rgba(245,165,36,&#x27;+n.p+&#x27;)&#x27;;x.lineWidth=2;x.beginPath();x.arc(n.x,n.y,30+(1-n.p)*26,0,7);x.stroke()}
+x.fillStyle=&#x27;#0F1828&#x27;;x.strokeStyle=&#x27;#3FA9C9&#x27;;x.lineWidth=2;x.beginPath();x.arc(n.x,n.y,26,0,7);x.fill();x.stroke();
+x.fillStyle=&#x27;#22D3EE&#x27;;x.beginPath();x.arc(n.x,n.y,7,0,7);x.fill();
+x.direction=&#x27;rtl&#x27;;x.textAlign=&#x27;center&#x27;;x.font=&#x27;600 26px &#x27;+F;x.fillStyle=&#x27;#C9D6E8&#x27;;x.fillText(n.t,n.x,n.y+(n.y&lt;cy-50?-42:62))});
+hubP*=.94;const g=x.createRadialGradient(cx,cy,10,cx,cy,120);g.addColorStop(0,&#x27;rgba(34,211,238,.35)&#x27;);g.addColorStop(1,&#x27;rgba(34,211,238,0)&#x27;);x.fillStyle=g;x.beginPath();x.arc(cx,cy,120,0,7);x.fill();
+if(hubP&gt;.02){x.strokeStyle=&#x27;rgba(34,211,238,&#x27;+hubP+&#x27;)&#x27;;x.lineWidth=2.5;x.beginPath();x.arc(cx,cy,72+(1-hubP)*40,0,7);x.stroke()}
+x.fillStyle=&#x27;#0A1322&#x27;;x.strokeStyle=&#x27;#22D3EE&#x27;;x.lineWidth=3;x.beginPath();x.arc(cx,cy,70,0,7);x.fill();x.stroke();
+x.direction=&#x27;rtl&#x27;;x.textAlign=&#x27;center&#x27;;x.textBaseline=&#x27;middle&#x27;;x.font=&#x27;900 48px &#x27;+F;x.fillStyle=&#x27;#E8EEF6&#x27;;x.fillText(&#x27;ציר&#x27;,cx,cy+2);x.textBaseline=&#x27;alphabetic&#x27;;
+requestAnimationFrame(f)}
+f();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<p class="eyebrow rise" style="position:absolute;left:960px;top:150px;width:832px;color:#F5A524;--i:0">גרסת אלפא · סמינר פרויקט גמר</p>
+<h1 class="cover-title rise" style="position:absolute;left:960px;top:196px;width:832px;--i:1">ציר</h1>
+<p class="cover-sub rise" style="position:absolute;left:960px;top:486px;width:832px;margin:0;--i:2">מערכת לניהול תוכניות חינוכיות בבתי ספר, עבור מונא נגב</p>
+<p class="cover-meta rise" style="position:absolute;left:960px;top:620px;width:832px;margin:0;--i:3">הנדסת תוכנה · אוניברסיטת בן-גוריון · 2026</p>
+<svg style="position:absolute;left:972px;top:744px" aria-label="נתיב העבודה במערכת: תכנון, שיבוץ, נוכחות, אישור, דיווח" width="820" height="64" viewBox="0 0 820 64">
+<line x1="82" y1="32" x2="738" y2="32" stroke="#2A3A55" stroke-width="4" stroke-linecap="round"/>
+<line x1="246" y1="32" x2="738" y2="32" stroke="#F5A524" stroke-width="4" stroke-linecap="round"/>
+<circle cx="82" cy="32" r="22" fill="#0F1828" stroke="#6F8199" stroke-width="3"/>
+<circle cx="246" cy="32" r="22" fill="#2A1A02" stroke="#F5A524" stroke-width="3"/>
+<circle cx="410" cy="32" r="22" fill="#2A1A02" stroke="#F5A524" stroke-width="3"/>
+<circle cx="574" cy="32" r="22" fill="#2A1A02" stroke="#F5A524" stroke-width="3"/>
+<circle cx="738" cy="32" r="22" fill="#2A1A02" stroke="#F5A524" stroke-width="3"/>
+<circle cx="246" cy="32" r="7" fill="#F5A524"/>
+<circle cx="410" cy="32" r="7" fill="#F5A524"/>
+<circle cx="574" cy="32" r="7" fill="#F5A524"/>
+<circle cx="738" cy="32" r="7" fill="#F5A524"/>
+<circle cx="82" cy="32" r="7" fill="#6F8199"/>
+<circle cx="738" cy="32" r="6" fill="#FFFFFF" opacity="0">
+<animateMotion dur="4s" repeatCount="indefinite" path="M0 0 L-492 0"/>
+<animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;1;1;0" keyTimes="0;0.1;0.85;1"/>
+</circle>
+</svg>
+<div class="pipe-labels" style="position:absolute;left:972px;top:812px;width:820px">
+<p class="off">דיווח</p>
+<p>אישור</p>
+<p>נוכחות</p>
+<p>שיבוץ</p>
+<p>תכנון</p>
+</div>
+<p class="pipe-note" style="position:absolute;left:960px;top:876px;width:832px;margin:0"><span>●</span> השלבים הכתומים נכללים בגרסת האלפא</p>
+<aside>גרסת האלפא מוכיחה נתיב אחד מלא במערכת, על נתונים מדומים: מהגדרת בתי הספר והתוכניות, דרך זמינות המדריך והגעתו לבית הספר, ועד אישור הנוכחות. השלבים הכתומים הם חלק מהאלפא.</aside>
+<div class="qr-card"><div class="qr-box"><svg class="qrsvg" role="img" aria-label="קוד QR למצגת" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" class="segno"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#0a0f1a" d="M2 2.5h7m3 0h1m2 0h3m3 0h1m2 0h7m-29 1h1m5 0h1m1 0h1m1 0h1m2 0h8m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m3 0h2m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m4 0h1m2 0h2m2 0h1m3 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m2 0h1m1 0h3m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h2m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-19 1h1m1 0h2m1 0h3m2 0h1m-21 1h1m1 0h1m1 0h1m1 0h1m6 0h1m1 0h3m2 0h1m3 0h1m2 0h1m-28 1h1m1 0h2m3 0h1m2 0h1m1 0h1m4 0h2m1 0h3m2 0h1m2 0h1m-29 1h2m2 0h3m1 0h1m3 0h1m1 0h1m1 0h1m3 0h1m2 0h2m1 0h3m-27 1h1m1 0h1m4 0h5m3 0h2m1 0h2m1 0h1m3 0h1m-26 1h1m1 0h1m1 0h1m3 0h2m1 0h1m3 0h1m1 0h4m2 0h1m1 0h2m-29 1h1m3 0h1m3 0h4m1 0h1m2 0h2m3 0h2m2 0h1m2 0h1m-27 1h2m2 0h6m2 0h1m2 0h2m2 0h2m2 0h1m1 0h2m-28 1h2m2 0h1m3 0h2m2 0h3m1 0h1m2 0h1m2 0h1m1 0h1m1 0h1m-27 1h1m2 0h1m1 0h1m3 0h1m1 0h7m2 0h3m1 0h1m1 0h2m-24 1h1m4 0h2m4 0h1m4 0h2m2 0h2m1 0h1m-29 1h1m2 0h4m1 0h3m2 0h1m2 0h2m2 0h3m4 0h2m-28 1h1m3 0h1m3 0h2m1 0h3m2 0h1m1 0h2m2 0h1m1 0h1m1 0h1m-28 1h1m1 0h1m1 0h3m2 0h3m2 0h2m1 0h1m2 0h5m-17 1h1m2 0h1m1 0h1m2 0h1m3 0h1m3 0h1m1 0h3m-29 1h7m3 0h1m3 0h1m1 0h1m1 0h3m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m3 0h1m2 0h1m1 0h6m3 0h2m-26 1h1m1 0h3m1 0h1m1 0h5m1 0h1m2 0h1m2 0h5m-25 1h1m1 0h3m1 0h1m2 0h1m2 0h2m2 0h1m2 0h1m3 0h2m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h2m1 0h1m5 0h1m1 0h2m2 0h3m2 0h1m-29 1h1m5 0h1m3 0h2m1 0h2m1 0h5m1 0h1m4 0h1m-28 1h7m1 0h1m2 0h1m3 0h8m4 0h2"/></svg></div><div><p class="qr-t">צפו במצגת בטלפון</p><p class="qr-u">ibraheemd47.github.io/tzir-alpha/</p></div></div>
+</section>
+<section id="scope" class="slide alt" data-transition="fade">
+<div class="grid-h"></div>
+<div class="grid-v"></div>
+<iframe class="xe" style="position:absolute;left:128px;top:120px;width:640px;height:68px;border:0;background:transparent" sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;
+html,body{margin:0;background:transparent;overflow:hidden}
+.h{box-sizing:border-box;height:64px;width:636px;border:1px solid rgba(34,211,238,.35);border-radius:14px;background:rgba(8,16,30,.75);display:flex;align-items:center;gap:16px;padding:0 18px;font-family:Consolas,&quot;Courier New&quot;,monospace;font-size:24px;color:#9AABC2;direction:ltr}
+.led{width:12px;height:12px;border-radius:50%;background:#22D3EE;box-shadow:0 0 12px #22D3EE;animation:b 1.4s ease-in-out infinite alternate}
+@keyframes b{from{opacity:.35}to{opacity:1}}
+.lv{color:#22D3EE;font-weight:700}
+.sep{width:1px;height:30px;background:rgba(140,175,220,.25)}
+canvas{width:200px;height:40px}
+.eq{display:flex;gap:4px;align-items:flex-end;height:30px}
+.eq i{display:block;width:6px;background:#F5A524;border-radius:2px;animation:e .9s ease-in-out infinite alternate}
+@keyframes e{from{height:6px}to{height:30px}}
+.ch{color:#C9D6E8}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;h&quot;&gt;&lt;div class=&quot;led&quot;&gt;&lt;/div&gt;&lt;span class=&quot;lv&quot;&gt;LIVE&lt;/span&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;canvas id=&quot;w&quot; width=&quot;400&quot; height=&quot;80&quot;&gt;&lt;/canvas&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;div class=&quot;eq&quot;&gt;&lt;i style=&quot;animation-delay:-.1s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.5s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.3s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.7s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.2s&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;span class=&quot;ch&quot;&gt;SCOPE&lt;/span&gt;&lt;span&gt;02/13&lt;/span&gt;&lt;/div&gt;
+&lt;script&gt;
+const c=document.getElementById(&#x27;w&#x27;),x=c.getContext(&#x27;2d&#x27;);let t=0;
+function f(){t+=.05;x.clearRect(0,0,400,80);x.strokeStyle=&#x27;rgba(34,211,238,.18)&#x27;;x.lineWidth=1;for(let i=0;i&lt;400;i+=40){x.beginPath();x.moveTo(i,0);x.lineTo(i,80);x.stroke()}
+x.strokeStyle=&#x27;#22D3EE&#x27;;x.lineWidth=3;x.shadowColor=&#x27;#22D3EE&#x27;;x.shadowBlur=8;x.beginPath();
+for(let i=0;i&lt;=400;i+=4){const k=i/400;const y=40+Math.sin(k*18+t*3)*14*Math.sin(k*3+t)+Math.sin(k*47-t*5)*4;i?x.lineTo(i,y):x.moveTo(i,y)}x.stroke();x.shadowBlur=0;requestAnimationFrame(f)}f();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<div class="glow" style="left:-500px;top:300px"></div>
+<iframe class="xe" style="position:absolute;left:1546px;top:400px;width:44px;height:390px;border:0;background:transparent" sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;style&gt;html,body{margin:0;background:transparent;overflow:hidden}canvas{width:44px;height:390px}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;canvas id=&quot;c&quot; width=&quot;88&quot; height=&quot;780&quot;&gt;&lt;/canvas&gt;&lt;script&gt;
+const c=document.getElementById(&#x27;c&#x27;),x=c.getContext(&#x27;2d&#x27;);x.scale(2,2);const Y=[23,195,367];let P=[];for(let i=0;i&lt;5;i++)P.push({y:23+Math.random()*344,s:1+Math.random()*1.5});let T=0;
+function f(){T++;x.clearRect(0,0,44,390);x.strokeStyle=&#x27;rgba(34,211,238,.35)&#x27;;x.lineWidth=2;x.beginPath();x.moveTo(22,23);x.lineTo(22,367);x.stroke();
+Y.forEach((y,i)=&gt;{const a=.5+.5*Math.sin(T/20+i*2);x.fillStyle=&#x27;#0A1322&#x27;;x.strokeStyle=i==2?&#x27;#F5A524&#x27;:&#x27;#22D3EE&#x27;;x.lineWidth=2;x.beginPath();x.arc(22,y,9,0,7);x.fill();x.stroke();x.globalAlpha=a;x.fillStyle=i==2?&#x27;#F5A524&#x27;:&#x27;#22D3EE&#x27;;x.beginPath();x.arc(22,y,4,0,7);x.fill();x.globalAlpha=1});
+P.forEach(p=&gt;{p.y+=p.s;if(p.y&gt;367)p.y=23;x.shadowColor=&#x27;#22D3EE&#x27;;x.shadowBlur=10;x.fillStyle=&#x27;#E8FBFF&#x27;;x.beginPath();x.arc(22,p.y,3.5,0,7);x.fill();x.shadowBlur=0});requestAnimationFrame(f)}f();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<p class="eyebrow">01 · היקף</p>
+<h2>מה כלול בגרסת האלפא</h2>
+<p class="sub">תשע יכולות בשלוש שכבות, שיחד יוצרות נתיב אחד מלא מקצה לקצה</p>
+<div class="layers">
+<div class="layer l1 rise" style="--i:1">
+<div class="layer-tag"><p class="eyebrow">L1</p><h3>בסיס</h3></div>
+<div class="tile"><div class="ico"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><p>כניסה והרשאות</p></div>
+<div class="tile"><div class="ico"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><p>ניהול משתמשים</p></div>
+<div class="tile"><div class="ico"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></div><p>בתי ספר</p></div>
+</div>
+<div class="layer l2 fragment">
+<div class="layer-tag"><p class="eyebrow">L2</p><h3>תכנון</h3></div>
+<div class="tile"><div class="ico"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><p>קטלוג תוכניות</p></div>
+<div class="tile"><div class="ico"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><p>זמינות מדריך</p></div>
+<div class="tile"><div class="ico"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div><p>שיבוץ מדריכים</p></div>
+</div>
+<div class="layer l3 fragment">
+<div class="layer-tag"><p class="eyebrow" style="color:#F5A524">L3</p><h3>ביצוע</h3></div>
+<div class="tile"><div class="ico amb"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div><p>צ’ק-אין וצ’ק-אאוט</p></div>
+<div class="tile"><div class="ico amb"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg></div><p>אישור נוכחות</p></div>
+<div class="tile"><div class="ico amb"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 2.1 3.2-.3.9 3.1 2.8 1.6-1.2 3 1.2 3-2.8 1.6-.9 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.9-3.1-2.8-1.6 1.2-3-1.2-3 2.8-1.6.9-3.1 3.2.3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><p>שעות ואישורן</p></div>
+</div>
+</div>
+<div class="foot"><p class="brand">ציר · גרסת אלפא</p><p class="pg">02</p></div>
+<aside>אלה היכולות שנכללות באלפא. יחד הן יוצרות נתיב אחד מלא: הגדרת בתי ספר ותוכניות, זמינות ושיבוץ מדריכים, נוכחות בבית הספר, ועד אישור השעות. (לחיצה חושפת את שכבת התכנון, ולחיצה נוספת את שכבת הביצוע.)</aside>
+</section>
+<section class="slide" id="ui" data-transition="fade">
+<div class="grid-h"></div>
+<div class="grid-v"></div>
+<iframe class="xe" style="position:absolute;left:128px;top:120px;width:640px;height:68px;border:0;background:transparent" sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;
+html,body{margin:0;background:transparent;overflow:hidden}
+.h{box-sizing:border-box;height:64px;width:636px;border:1px solid rgba(34,211,238,.35);border-radius:14px;background:rgba(8,16,30,.75);display:flex;align-items:center;gap:16px;padding:0 18px;font-family:Consolas,&quot;Courier New&quot;,monospace;font-size:24px;color:#9AABC2;direction:ltr}
+.led{width:12px;height:12px;border-radius:50%;background:#22D3EE;box-shadow:0 0 12px #22D3EE;animation:b 1.4s ease-in-out infinite alternate}
+@keyframes b{from{opacity:.35}to{opacity:1}}
+.lv{color:#22D3EE;font-weight:700}
+.sep{width:1px;height:30px;background:rgba(140,175,220,.25)}
+canvas{width:200px;height:40px}
+.eq{display:flex;gap:4px;align-items:flex-end;height:30px}
+.eq i{display:block;width:6px;background:#F5A524;border-radius:2px;animation:e .9s ease-in-out infinite alternate}
+@keyframes e{from{height:6px}to{height:30px}}
+.ch{color:#C9D6E8}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;h&quot;&gt;&lt;div class=&quot;led&quot;&gt;&lt;/div&gt;&lt;span class=&quot;lv&quot;&gt;LIVE&lt;/span&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;canvas id=&quot;w&quot; width=&quot;400&quot; height=&quot;80&quot;&gt;&lt;/canvas&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;div class=&quot;eq&quot;&gt;&lt;i style=&quot;animation-delay:-.1s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.5s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.3s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.7s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.2s&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;span class=&quot;ch&quot;&gt;UI&lt;/span&gt;&lt;span&gt;03/13&lt;/span&gt;&lt;/div&gt;
+&lt;script&gt;
+const c=document.getElementById(&#x27;w&#x27;),x=c.getContext(&#x27;2d&#x27;);let t=0;
+function f(){t+=.05;x.clearRect(0,0,400,80);x.strokeStyle=&#x27;rgba(34,211,238,.18)&#x27;;x.lineWidth=1;for(let i=0;i&lt;400;i+=40){x.beginPath();x.moveTo(i,0);x.lineTo(i,80);x.stroke()}
+x.strokeStyle=&#x27;#22D3EE&#x27;;x.lineWidth=3;x.shadowColor=&#x27;#22D3EE&#x27;;x.shadowBlur=8;x.beginPath();
+for(let i=0;i&lt;=400;i+=4){const k=i/400;const y=40+Math.sin(k*18+t*3)*14*Math.sin(k*3+t)+Math.sin(k*47-t*5)*4;i?x.lineTo(i,y):x.moveTo(i,y)}x.stroke();x.shadowBlur=0;requestAnimationFrame(f)}f();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<p class="eyebrow">02 · ממשק</p>
+<h2>ממשק המשתמש</h2>
+<p class="sub">צילומים מהמערכת כפי שהיא היום · לחיצה על צילום פותחת אותו בגודל מלא, עם גלילה</p>
+<div class="shots">
+<figure class="shot phone-shot rise" style="--i:1">
+<button type="button" class="zoom phone-zoom" data-id="phone" data-full="assets/phone-checkin.png" data-w="430" data-cap="מדריך · צ׳ק-אין מאומת ודיווח על המפגש, מהטלפון" aria-label="הגדלה: מדריך · צ׳ק-אין מאומת ודיווח על המפגש, מהטלפון"><img src="assets/phone-checkin.png" alt="מסך טלפון: צ׳ק-אין מאומת 44 מטר מבית הספר, ודיווח על המפגש" style="object-position:center top" loading="eager"><span class="zhint"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg><span>הגדלה</span></span></button>
+<figcaption class="cap"><p class="role g">מדריך</p><p class="what">צ’ק-אין ודיווח מהטלפון</p></figcaption>
+</figure>
+<figure class="shot wide rise" style="--i:2">
+<button type="button" class="zoom " data-id="avail" data-full="assets/availability.png" data-w="1280" data-cap="מדריך · זמינות שבועית: גוררים טווח על הלוח" aria-label="הגדלה: מדריך · זמינות שבועית: גוררים טווח על הלוח"><img src="assets/availability.png" alt="לוח זמינות שבועי של מדריך עם חמישה טווחים" style="object-position:center 6%" loading="eager"><span class="zhint"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg><span>הגדלה</span></span></button>
+<figcaption class="cap"><p class="role g">מדריך</p><p class="what">זמינות שבועית בגרירה על הלוח</p></figcaption>
+</figure>
+<div class="shot-col">
+<figure class="shot rise" style="--i:3">
+<button type="button" class="zoom " data-id="school" data-full="assets/school-map.jpg" data-w="1280" data-cap="רכז · בית ספר עם נקודה על המפה" aria-label="הגדלה: רכז · בית ספר עם נקודה על המפה"><img src="assets/school-map.jpg" alt="עריכת בית ספר: כתובת ונקודה על המפה" style="object-position:center 62%" loading="eager"><span class="zhint"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg><span>הגדלה</span></span></button>
+<figcaption class="cap"><p class="role c">רכז</p><p class="what">בית ספר על המפה</p></figcaption>
+</figure>
+<figure class="shot rise" style="--i:4">
+<button type="button" class="zoom " data-id="review" data-full="assets/attendance-review.png" data-w="1280" data-cap="רכז · אישור נוכחות שלא אומתה במקום" aria-label="הגדלה: רכז · אישור נוכחות שלא אומתה במקום"><img src="assets/attendance-review.png" alt="אישור נוכחות: צ׳ק-אין 2.22 ק״מ מבית הספר, עם הסבר המדריך" style="object-position:center 22%" loading="eager"><span class="zhint"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg><span>הגדלה</span></span></button>
+<figcaption class="cap"><p class="role c">רכז</p><p class="what">אישור נוכחות חריגה</p></figcaption>
+</figure>
+</div>
+</div>
+<div class="foot"><p class="brand">ציר · גרסת אלפא · הנתונים בצילומים מדומים</p><p class="pg">03</p></div>
+<aside>אלה צילומים מהמערכת כפי שהיא היום, עם נתונים מדומים. אפשר ללחוץ על כל צילום כדי לפתוח אותו בגודל מלא ולגלול בו, וגם הקהל רואה אותו בטלפון.
+מימין: המדריך עושה צ'ק-אין מהטלפון. המיקום מאומת לפי המרחק מבית הספר, ואז הוא ממלא דיווח על המפגש.
+באמצע: המדריך מגדיר זמינות שבועית בגרירה על הלוח.
+משמאל: הרכז מגדיר בית ספר עם נקודה על המפה, ומאשר או מבטל צ'ק-אין שלא אומת במקום.</aside>
+</section>
+<section id="out" class="slide alt" data-transition="fade">
+<div class="grid-h"></div>
+<div class="grid-v"></div>
+<iframe class="xe" style="position:absolute;left:128px;top:120px;width:640px;height:68px;border:0;background:transparent" sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;
+html,body{margin:0;background:transparent;overflow:hidden}
+.h{box-sizing:border-box;height:64px;width:636px;border:1px solid rgba(34,211,238,.35);border-radius:14px;background:rgba(8,16,30,.75);display:flex;align-items:center;gap:16px;padding:0 18px;font-family:Consolas,&quot;Courier New&quot;,monospace;font-size:24px;color:#9AABC2;direction:ltr}
+.led{width:12px;height:12px;border-radius:50%;background:#22D3EE;box-shadow:0 0 12px #22D3EE;animation:b 1.4s ease-in-out infinite alternate}
+@keyframes b{from{opacity:.35}to{opacity:1}}
+.lv{color:#22D3EE;font-weight:700}
+.sep{width:1px;height:30px;background:rgba(140,175,220,.25)}
+canvas{width:200px;height:40px}
+.eq{display:flex;gap:4px;align-items:flex-end;height:30px}
+.eq i{display:block;width:6px;background:#F5A524;border-radius:2px;animation:e .9s ease-in-out infinite alternate}
+@keyframes e{from{height:6px}to{height:30px}}
+.ch{color:#C9D6E8}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;h&quot;&gt;&lt;div class=&quot;led&quot;&gt;&lt;/div&gt;&lt;span class=&quot;lv&quot;&gt;LIVE&lt;/span&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;canvas id=&quot;w&quot; width=&quot;400&quot; height=&quot;80&quot;&gt;&lt;/canvas&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;div class=&quot;eq&quot;&gt;&lt;i style=&quot;animation-delay:-.1s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.5s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.3s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.7s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.2s&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;span class=&quot;ch&quot;&gt;ROADMAP&lt;/span&gt;&lt;span&gt;04/13&lt;/span&gt;&lt;/div&gt;
+&lt;script&gt;
+const c=document.getElementById(&#x27;w&#x27;),x=c.getContext(&#x27;2d&#x27;);let t=0;
+function f(){t+=.05;x.clearRect(0,0,400,80);x.strokeStyle=&#x27;rgba(34,211,238,.18)&#x27;;x.lineWidth=1;for(let i=0;i&lt;400;i+=40){x.beginPath();x.moveTo(i,0);x.lineTo(i,80);x.stroke()}
+x.strokeStyle=&#x27;#22D3EE&#x27;;x.lineWidth=3;x.shadowColor=&#x27;#22D3EE&#x27;;x.shadowBlur=8;x.beginPath();
+for(let i=0;i&lt;=400;i+=4){const k=i/400;const y=40+Math.sin(k*18+t*3)*14*Math.sin(k*3+t)+Math.sin(k*47-t*5)*4;i?x.lineTo(i,y):x.moveTo(i,y)}x.stroke();x.shadowBlur=0;requestAnimationFrame(f)}f();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<p class="eyebrow">03 · מחוץ להיקף</p>
+<h2>מה לא כלול באלפא</h2>
+<p class="sub">האלפא מוכיחה נתיב אחד מקצה לקצה, ולכן כל מה שלא נדרש לנתיב נדחה</p>
+<div class="lanes">
+<div class="alpha-core rise" style="--i:1">
+<div class="lane-head"><p class="tag a">ALPHA</p></div>
+<p class="big">9</p>
+<p>יכולות בנתיב אחד מלא</p>
+<p style="color:#F5A524;font-weight:700">תכנון ← שיבוץ ← נוכחות ← אישור</p>
+<p style="font-size:24px;color:#9AABC2">מוכיחה את הסיכונים הטכניים: הרשאות, שיבוץ כפול, מיקום</p>
+</div>
+<div class="lane fragment" style="flex:1">
+<div class="lane-head"><p class="tag v">V1</p><h3>הגרסה הראשונה</h3></div>
+<div class="row"><div class="ico"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><div class="txt"><h3>ניהול ואישור תכנים</h3><p>לא חלק מהנתיב המרכזי, וסיכון טכני נמוך</p></div></div>
+<div class="row"><div class="ico"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div><div class="txt"><h3>תלושי שכר</h3><p>פשוט לבנות ברגע שההרשאות עובדות</p></div></div>
+<div class="row"><div class="ico"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div><div class="txt"><h3>החזרי נסיעות</h3><p>תוספת לאישור השעות, רק אם יישאר זמן</p></div></div>
+<div class="row"><div class="ico"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17V11"/><path d="M13 17V7"/><path d="M18 17v-4"/></svg></div><div class="txt"><h3>דוחות ניהול</h3><p>דוחות משמעותיים רק כשיש נתונים אמיתיים</p></div></div>
+<div class="row"><div class="ico"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div><div class="txt"><h3>התראות</h3><p>לא נדרשות כדי להוכיח את הנתיב</p></div></div>
+</div>
+<div class="lane fragment" style="width:440px;flex:none">
+<div class="lane-head"><p class="tag f">LATER</p><h3>אחרי האלפא</h3></div>
+<div class="row ghost"><div class="ico gry"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg></div><div class="txt"><h3>עוזר AI</h3><p>ההיקף עוד לא נקבע, והוא צריך נתונים אמיתיים במערכת</p></div></div>
+</div>
+</div>
+<div class="foot"><p class="brand">ציר · גרסת אלפא</p><p class="pg">04</p></div>
+<aside>הרכיבים האלה נמצאים בדרישות (ARD) ויגיעו בגרסה הראשונה, אחרי האלפא. הבחירה לדחות אותם מבוססת על שני שיקולים: הם לא חלק מהנתיב שמוכיח את הסיכונים הטכניים (הרשאות, שיבוץ כפול, מיקום), ורובם צריכים נתונים אמיתיים כדי להראות משהו.</aside>
+</section>
+<section class="slide" id="team" data-transition="fade">
+<div class="grid-h"></div>
+<div class="grid-v"></div>
+<iframe class="xe" style="position:absolute;left:128px;top:120px;width:640px;height:68px;border:0;background:transparent" sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;
+html,body{margin:0;background:transparent;overflow:hidden}
+.h{box-sizing:border-box;height:64px;width:636px;border:1px solid rgba(34,211,238,.35);border-radius:14px;background:rgba(8,16,30,.75);display:flex;align-items:center;gap:16px;padding:0 18px;font-family:Consolas,&quot;Courier New&quot;,monospace;font-size:24px;color:#9AABC2;direction:ltr}
+.led{width:12px;height:12px;border-radius:50%;background:#22D3EE;box-shadow:0 0 12px #22D3EE;animation:b 1.4s ease-in-out infinite alternate}
+@keyframes b{from{opacity:.35}to{opacity:1}}
+.lv{color:#22D3EE;font-weight:700}
+.sep{width:1px;height:30px;background:rgba(140,175,220,.25)}
+canvas{width:200px;height:40px}
+.eq{display:flex;gap:4px;align-items:flex-end;height:30px}
+.eq i{display:block;width:6px;background:#F5A524;border-radius:2px;animation:e .9s ease-in-out infinite alternate}
+@keyframes e{from{height:6px}to{height:30px}}
+.ch{color:#C9D6E8}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;h&quot;&gt;&lt;div class=&quot;led&quot;&gt;&lt;/div&gt;&lt;span class=&quot;lv&quot;&gt;LIVE&lt;/span&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;canvas id=&quot;w&quot; width=&quot;400&quot; height=&quot;80&quot;&gt;&lt;/canvas&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;div class=&quot;eq&quot;&gt;&lt;i style=&quot;animation-delay:-.1s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.5s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.3s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.7s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.2s&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;span class=&quot;ch&quot;&gt;TEAM&lt;/span&gt;&lt;span&gt;05/13&lt;/span&gt;&lt;/div&gt;
+&lt;script&gt;
+const c=document.getElementById(&#x27;w&#x27;),x=c.getContext(&#x27;2d&#x27;);let t=0;
+function f(){t+=.05;x.clearRect(0,0,400,80);x.strokeStyle=&#x27;rgba(34,211,238,.18)&#x27;;x.lineWidth=1;for(let i=0;i&lt;400;i+=40){x.beginPath();x.moveTo(i,0);x.lineTo(i,80);x.stroke()}
+x.strokeStyle=&#x27;#22D3EE&#x27;;x.lineWidth=3;x.shadowColor=&#x27;#22D3EE&#x27;;x.shadowBlur=8;x.beginPath();
+for(let i=0;i&lt;=400;i+=4){const k=i/400;const y=40+Math.sin(k*18+t*3)*14*Math.sin(k*3+t)+Math.sin(k*47-t*5)*4;i?x.lineTo(i,y):x.moveTo(i,y)}x.stroke();x.shadowBlur=0;requestAnimationFrame(f)}f();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<div class="glow amber" style="left:900px;top:-500px"></div>
+<p class="eyebrow">04 · צוות</p>
+<h2>חלוקת העבודה בצוות</h2>
+<div class="legend"><p class="chip mod">מודול</p><p class="chip cross">תחום רוחב</p><p class="small">כל אחד בונה מודולים, ואחראי גם על תחום שחוצה את כל הפרויקט</p></div>
+<div class="team">
+<div class="mem rise" style="--i:1">
+<div class="mem-top"><div class="av"><p>ב</p></div><div><h3>בהאא</h3><p class="role-l">מנהל הפרויקט</p></div></div>
+<p class="mlabel">MODULES</p>
+<div class="chips"><p class="chip mod">כניסה והרשאות</p></div>
+<p class="mlabel">CROSS-CUTTING</p>
+<div class="chips"><p class="chip cross">ניהול פרויקט</p><p class="chip cross">אבטחה</p><p class="chip cross">בדיקות</p></div>
+</div>
+<div class="mem rise" style="--i:2">
+<div class="mem-top"><div class="av"><p>ד</p></div><div><h3>דרבאשי</h3></div></div>
+<p class="mlabel">MODULES</p>
+<div class="chips"><p class="chip mod">תוכניות</p></div>
+<p class="mlabel">CROSS-CUTTING</p>
+<div class="chips"><p class="chip cross">אבטחה</p><p class="chip cross">UX</p></div>
+</div>
+<div class="mem rise" style="--i:3">
+<div class="mem-top"><div class="av"><p>ז</p></div><div><h3>זכי</h3></div></div>
+<p class="mlabel">MODULES</p>
+<div class="chips"><p class="chip mod">בתי ספר</p><p class="chip mod">שיבוץ מפגשים</p><p class="chip mod">זמינות מדריכים</p></div>
+<p class="small" style="margin-top:6px">שלושה מודולים שתלויים זה בזה</p>
+</div>
+<div class="mem rise" style="--i:4">
+<div class="mem-top"><div class="av"><p>ע</p></div><div><h3>ע’אנם</h3></div></div>
+<p class="mlabel">MODULES</p>
+<div class="chips"><p class="chip mod">משתמשים</p><p class="chip mod">לוח בקרה למנהל מחוז</p><p class="chip mod">שכר</p></div>
+<p class="mlabel">CROSS-CUTTING</p>
+<div class="chips"><p class="chip cross">בדיקות</p></div>
+</div>
+</div>
+<div class="foot"><p class="brand">ציר · גרסת אלפא</p><p class="pg">05</p></div>
+<aside>חילקנו את העבודה לפי מודולים, ובנוסף לכל אחד יש תחום רוחב שהוא אחראי עליו לאורך כל הפרויקט.
+בהאא: מנהל הפרויקט, ואחראי על הכניסה וההרשאות, על האבטחה ועל הבדיקות.
+דרבאשי: מודול התוכניות, ויחד עם בהאא על האבטחה, ובנוסף על חוויית המשתמש.
+זכי: בתי הספר, שיבוץ המפגשים וזמינות המדריכים, שלושה מודולים שתלויים זה בזה.
+ע'אנם: ניהול המשתמשים, לוח הבקרה של מנהל המחוז ומודול השכר, ויחד עם בהאא על הבדיקות.</aside>
+</section>
+<section id="status" class="slide alt" data-transition="fade">
+<div class="grid-h"></div>
+<div class="grid-v"></div>
+<iframe class="xe" style="position:absolute;left:128px;top:120px;width:640px;height:68px;border:0;background:transparent" sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;
+html,body{margin:0;background:transparent;overflow:hidden}
+.h{box-sizing:border-box;height:64px;width:636px;border:1px solid rgba(34,211,238,.35);border-radius:14px;background:rgba(8,16,30,.75);display:flex;align-items:center;gap:16px;padding:0 18px;font-family:Consolas,&quot;Courier New&quot;,monospace;font-size:24px;color:#9AABC2;direction:ltr}
+.led{width:12px;height:12px;border-radius:50%;background:#22D3EE;box-shadow:0 0 12px #22D3EE;animation:b 1.4s ease-in-out infinite alternate}
+@keyframes b{from{opacity:.35}to{opacity:1}}
+.lv{color:#22D3EE;font-weight:700}
+.sep{width:1px;height:30px;background:rgba(140,175,220,.25)}
+canvas{width:200px;height:40px}
+.eq{display:flex;gap:4px;align-items:flex-end;height:30px}
+.eq i{display:block;width:6px;background:#F5A524;border-radius:2px;animation:e .9s ease-in-out infinite alternate}
+@keyframes e{from{height:6px}to{height:30px}}
+.ch{color:#C9D6E8}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;h&quot;&gt;&lt;div class=&quot;led&quot;&gt;&lt;/div&gt;&lt;span class=&quot;lv&quot;&gt;LIVE&lt;/span&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;canvas id=&quot;w&quot; width=&quot;400&quot; height=&quot;80&quot;&gt;&lt;/canvas&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;div class=&quot;eq&quot;&gt;&lt;i style=&quot;animation-delay:-.1s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.5s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.3s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.7s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.2s&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;span class=&quot;ch&quot;&gt;BUILD&lt;/span&gt;&lt;span&gt;06/13&lt;/span&gt;&lt;/div&gt;
+&lt;script&gt;
+const c=document.getElementById(&#x27;w&#x27;),x=c.getContext(&#x27;2d&#x27;);let t=0;
+function f(){t+=.05;x.clearRect(0,0,400,80);x.strokeStyle=&#x27;rgba(34,211,238,.18)&#x27;;x.lineWidth=1;for(let i=0;i&lt;400;i+=40){x.beginPath();x.moveTo(i,0);x.lineTo(i,80);x.stroke()}
+x.strokeStyle=&#x27;#22D3EE&#x27;;x.lineWidth=3;x.shadowColor=&#x27;#22D3EE&#x27;;x.shadowBlur=8;x.beginPath();
+for(let i=0;i&lt;=400;i+=4){const k=i/400;const y=40+Math.sin(k*18+t*3)*14*Math.sin(k*3+t)+Math.sin(k*47-t*5)*4;i?x.lineTo(i,y):x.moveTo(i,y)}x.stroke();x.shadowBlur=0;requestAnimationFrame(f)}f();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<p class="eyebrow">05 · סטטוס</p>
+<h2>סטטוס גרסת האלפא</h2>
+<p class="sub" style="font-size:26px">נכון ל-27/11/2026 · יעד: אלפא עובדת בהאקתון, 29/12</p>
+<div class="stat-wrap">
+<div class="bars">
+<div class="bar-row"><div class="nm"><h3>משתמשים</h3></div><p class="small" style="width:360px;flex:none">יצירה, עריכה והשבתה</p><div class="track"><div class="fillb done" style="width:100%;--i:0"></div></div><p class="pct done">100%</p></div>
+<div class="bar-row"><div class="nm"><h3>כניסה והרשאות</h3></div><p class="small" style="width:360px;flex:none">בדיקת הרשאות בשרת</p><div class="track"><div class="fillb" style="width:70%;--i:1"></div></div><p class="pct">70%</p></div>
+<div class="bar-row"><div class="nm"><h3>זמינות מדריכים</h3></div><p class="small" style="width:360px;flex:none">לוח שבועי וחריגים</p><div class="track"><div class="fillb" style="width:70%;--i:2"></div></div><p class="pct">70%</p></div>
+<div class="bar-row"><div class="nm"><h3>יומן פעולות</h3></div><p class="small" style="width:360px;flex:none">תיעוד כל שינוי במערכת</p><div class="track"><div class="fillb" style="width:70%;--i:3"></div></div><p class="pct">70%</p></div>
+<div class="bar-row"><div class="nm"><h3>תוכניות</h3></div><p class="small" style="width:360px;flex:none">קטלוג עם תכנית מפגשים</p><div class="track"><div class="fillb" style="width:50%;--i:4"></div></div><p class="pct">50%</p></div>
+<div class="bar-row"><div class="nm"><h3>בתי ספר</h3></div><p class="small" style="width:360px;flex:none">כתובת ונקודה על המפה</p><div class="track"><div class="fillb" style="width:50%;--i:5"></div></div><p class="pct">50%</p></div>
+<div class="bar-row"><div class="nm"><h3>שיבוץ מפגשים</h3></div><p class="small" style="width:360px;flex:none">שיבוץ, החלפה וביטול מדריכים</p><div class="track"><div class="fillb" style="width:20%;--i:6"></div></div><p class="pct">20%</p></div>
+<div class="bar-row"><div class="nm"><h3>שכר</h3></div><p class="small" style="width:360px;flex:none">שעות, נסיעות ותלושי שכר</p><div class="track"></div><p class="pct zero">0%</p></div>
+</div>
+<div class="kpis">
+<div class="kpi rise" style="--i:1;flex-direction:row;align-items:center;gap:24px;padding:20px 24px">
+<svg aria-label="טבעת התקדמות: 54 אחוז" width="170" height="170" viewBox="0 0 170 170">
+<circle cx="85" cy="85" r="72" fill="none" stroke="#1E2B44" stroke-width="16"/>
+<circle cx="85" cy="85" r="72" fill="none" stroke="#F5A524" stroke-width="16" stroke-linecap="round" stroke-dasharray="452.4" stroke-dashoffset="208.1" transform="rotate(-90 85 85)">
+<animate attributeName="stroke-dashoffset" from="452.4" to="208.1" dur="1.4s" begin="0.3s"/>
+</circle>
+</svg>
+<div style="display:flex;flex-direction:column"><p class="n v mono" style="font-size:64px;font-weight:700;color:#F5A524;margin:0;line-height:1">54%</p><p style="font-size:24px;color:#9AABC2;margin:8px 0 0">התקדמות ממוצעת של המודולים</p></div>
+</div>
+<div class="kpi rise" style="--i:2;padding:20px 28px"><p class="v">~300</p><p>בדיקות אוטומטיות: יחידה, אינטגרציה, הרשאות מסד הנתונים ומקצה לקצה</p></div>
+<div class="kpi rise" style="--i:3;padding:20px 28px"><p class="v" style="color:#22D3EE">CI</p><p>כל שינוי עובר בדיקות ובנייה אוטומטיות. פריסה אוטומטית עוד לא</p></div>
+</div>
+</div>
+<div class="foot"><p class="brand">ציר · גרסת אלפא</p><p class="pg">06</p></div>
+<aside>כשהשקף נפתח, הפסים מתמלאים לפי אחוז ההתקדמות של כל מודול. משתמשים הושלם, כניסה והרשאות, זמינות ויומן פעולות ב-70%, בתי ספר ותוכניות בחצי הדרך, השיבוץ בתחילתו, והשכר עוד לא התחיל. בממוצע 54%. היעד הוא אלפא עובדת בהאקתון ב-29/12.</aside>
+</section>
+<section class="slide" id="tests" data-transition="fade">
+<div class="grid-h"></div>
+<div class="grid-v"></div>
+<iframe class="xe" style="position:absolute;left:128px;top:120px;width:640px;height:68px;border:0;background:transparent" sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;
+html,body{margin:0;background:transparent;overflow:hidden}
+.h{box-sizing:border-box;height:64px;width:636px;border:1px solid rgba(34,211,238,.35);border-radius:14px;background:rgba(8,16,30,.75);display:flex;align-items:center;gap:16px;padding:0 18px;font-family:Consolas,&quot;Courier New&quot;,monospace;font-size:24px;color:#9AABC2;direction:ltr}
+.led{width:12px;height:12px;border-radius:50%;background:#22D3EE;box-shadow:0 0 12px #22D3EE;animation:b 1.4s ease-in-out infinite alternate}
+@keyframes b{from{opacity:.35}to{opacity:1}}
+.lv{color:#22D3EE;font-weight:700}
+.sep{width:1px;height:30px;background:rgba(140,175,220,.25)}
+canvas{width:200px;height:40px}
+.eq{display:flex;gap:4px;align-items:flex-end;height:30px}
+.eq i{display:block;width:6px;background:#F5A524;border-radius:2px;animation:e .9s ease-in-out infinite alternate}
+@keyframes e{from{height:6px}to{height:30px}}
+.ch{color:#C9D6E8}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;h&quot;&gt;&lt;div class=&quot;led&quot;&gt;&lt;/div&gt;&lt;span class=&quot;lv&quot;&gt;LIVE&lt;/span&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;canvas id=&quot;w&quot; width=&quot;400&quot; height=&quot;80&quot;&gt;&lt;/canvas&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;div class=&quot;eq&quot;&gt;&lt;i style=&quot;animation-delay:-.1s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.5s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.3s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.7s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.2s&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;span class=&quot;ch&quot;&gt;CI&lt;/span&gt;&lt;span&gt;07/13&lt;/span&gt;&lt;/div&gt;
+&lt;script&gt;
+const c=document.getElementById(&#x27;w&#x27;),x=c.getContext(&#x27;2d&#x27;);let t=0;
+function f(){t+=.05;x.clearRect(0,0,400,80);x.strokeStyle=&#x27;rgba(34,211,238,.18)&#x27;;x.lineWidth=1;for(let i=0;i&lt;400;i+=40){x.beginPath();x.moveTo(i,0);x.lineTo(i,80);x.stroke()}
+x.strokeStyle=&#x27;#22D3EE&#x27;;x.lineWidth=3;x.shadowColor=&#x27;#22D3EE&#x27;;x.shadowBlur=8;x.beginPath();
+for(let i=0;i&lt;=400;i+=4){const k=i/400;const y=40+Math.sin(k*18+t*3)*14*Math.sin(k*3+t)+Math.sin(k*47-t*5)*4;i?x.lineTo(i,y):x.moveTo(i,y)}x.stroke();x.shadowBlur=0;requestAnimationFrame(f)}f();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<div class="ci-panel" style="left:680px;top:570px;width:1112px;height:350px;display:flex;flex-direction:column;justify-content:space-between">
+<p class="hd">CI: כל שינוי נבדק לפני מיזוג</p>
+<div style="display:flex;flex-direction:column;gap:2px"><p class="ln ok">✓ שלוש ההרצות האחרונות על הענף הראשי עברו, כ-4 דקות כל אחת</p><p class="ln">הבדיקות רצות על אמולטורים של Firebase, עם נתונים מדומים בלבד</p></div>
+</div>
+<div class="notyet" style="left:128px;top:570px;width:528px;height:350px">
+<p class="hd">עוד לא</p>
+<ul>
+<li><span style="color:#D3DEEC">פריסה אוטומטית אחרי מיזוג (CD)</span></li>
+<li><span style="color:#D3DEEC">בדיקות עומס</span></li>
+<li><span style="color:#D3DEEC">מקביליות: שיבוץ כפול של אותו מדריך</span></li>
+<li><span style="color:#D3DEEC">דפדפנים נוספים ומסך טלפון צר</span></li>
+<li><span style="color:#D3DEEC">בדיקות ידניות ובדיקת שמישות</span></li>
+</ul>
+</div>
+<iframe class="xe" style="position:absolute;left:708px;top:640px;width:1056px;height:180px;border:0;background:transparent" sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;
+html,body{margin:0;background:transparent;overflow:hidden;font-family:&quot;Segoe UI&quot;,&quot;Arial Hebrew&quot;,Arial,sans-serif;direction:rtl}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.c{height:54px;box-sizing:border-box;border-radius:12px;border:1.5px solid #2A3A55;color:#6F8199;font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;transition:all .35s}
+.c.run{border-color:#22D3EE;color:#E8EEF6;box-shadow:0 0 18px rgba(34,211,238,.45);animation:p .8s ease-in-out infinite alternate}
+.c.ok{background:#22D3EE;border-color:#22D3EE;color:#06222A}
+.c.no{border-style:dashed;color:#6F8199}
+@keyframes p{from{background:rgba(34,211,238,.05)}to{background:rgba(34,211,238,.22)}}
+.s{margin-top:14px;font-size:24px;color:#9AABC2;font-family:Consolas,&quot;Courier New&quot;,monospace;direction:ltr;text-align:right}
+.s b{color:#22D3EE}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+&lt;div class=&quot;g&quot; id=&quot;g&quot;&gt;&lt;/div&gt;&lt;div class=&quot;s&quot; id=&quot;s&quot;&gt;&lt;/div&gt;
+&lt;script&gt;
+const st=[&#x27;בדיקת סגנון&#x27;,&#x27;בדיקת טיפוסים&#x27;,&#x27;יחידה&#x27;,&#x27;חוקים&#x27;,&#x27;אינטגרציה&#x27;,&#x27;בנייה&#x27;,&#x27;מקצה לקצה&#x27;];
+const g=document.getElementById(&#x27;g&#x27;),s=document.getElementById(&#x27;s&#x27;);
+const els=st.map(t=&gt;{const d=document.createElement(&#x27;div&#x27;);d.className=&#x27;c&#x27;;d.textContent=t;g.appendChild(d);return d});
+const n=document.createElement(&#x27;div&#x27;);n.className=&#x27;c no&#x27;;n.textContent=&#x27;בדיקות עומס · עוד לא&#x27;;g.appendChild(n);
+let i=-1;
+function tick(){i++;
+if(i&gt;=st.length+3){i=-1;els.forEach(e=&gt;{e.className=&#x27;c&#x27;;e.textContent=e.textContent.replace(&#x27;✓ &#x27;,&#x27;&#x27;)});s.innerHTML=&#x27;main  ·  queued&#x27;;return}
+els.forEach((e,k)=&gt;{if(k&lt;i){if(!e.classList.contains(&#x27;ok&#x27;)){e.className=&#x27;c ok&#x27;;e.textContent=&#x27;✓ &#x27;+st[k]}}else if(k===i){e.className=&#x27;c run&#x27;}});
+if(i&lt;st.length){s.innerHTML=&#x27;main  ·  running  &#x27;+(i+1)+&#x27;/7&#x27;}else{s.innerHTML=&#x27;&lt;b&gt;✓ main  ·  7/7 passed  ·  ~4 min&lt;/b&gt;&#x27;}}
+tick();setInterval(tick,900);
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<p class="eyebrow">06 · בדיקות</p>
+<h2>בדיקות</h2>
+<p class="sub">49 מתוך 131 השורות בתוכנית הבדיקות כבר מכוסות בבדיקות שעוברות</p>
+<div class="tstats">
+<div class="ts rise" style="--i:1"><p class="v n">127</p><h3>בדיקות יחידה</h3><p>חישובי שעות, נסיעות, רדיוס וזמינות</p></div>
+<div class="ts rise" style="--i:2"><p class="v n">122</p><h3>בדיקות אינטגרציה</h3><p>השרת מול האמולטורים, כולל מטריצת ההרשאות</p></div>
+<div class="ts rise" style="--i:3"><p class="v n">49</p><h3>בדיקות מקצה לקצה</h3><p>בדפדפן אמיתי, במחשב ובטלפון</p></div>
+<div class="ts rise" style="--i:4"><p class="v n">6</p><h3>בדיקות חוקי מסד הנתונים</h3><p>הדפדפן לא ניגש לנתונים בעצמו</p></div>
+</div>
+<div class="foot"><p class="brand">ציר · גרסת אלפא</p><p class="pg">07</p></div>
+<aside>כל שינוי בקוד עובר שבעה שלבים אוטומטיים לפני שהוא נכנס לענף הראשי, כולל בדיקות מקצה לקצה בדפדפן אמיתי במחשב ובטלפון. כתבנו כ-300 בדיקות, שהן 49 מתוך 131 השורות בתוכנית הבדיקות. מה שחסר: פריסה אוטומטית, בדיקות עומס ומקביליות, דפדפנים נוספים, ובדיקות ידניות ושמישות. (הפאנל של ה-CI מריץ הדמיה חיה של שבעת השלבים.)</aside>
+</section>
+<section id="security" class="slide alt" data-transition="fade">
+<div class="grid-h"></div>
+<div class="grid-v"></div>
+<iframe class="xe" style="position:absolute;left:128px;top:120px;width:640px;height:68px;border:0;background:transparent" sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;
+html,body{margin:0;background:transparent;overflow:hidden}
+.h{box-sizing:border-box;height:64px;width:636px;border:1px solid rgba(34,211,238,.35);border-radius:14px;background:rgba(8,16,30,.75);display:flex;align-items:center;gap:16px;padding:0 18px;font-family:Consolas,&quot;Courier New&quot;,monospace;font-size:24px;color:#9AABC2;direction:ltr}
+.led{width:12px;height:12px;border-radius:50%;background:#22D3EE;box-shadow:0 0 12px #22D3EE;animation:b 1.4s ease-in-out infinite alternate}
+@keyframes b{from{opacity:.35}to{opacity:1}}
+.lv{color:#22D3EE;font-weight:700}
+.sep{width:1px;height:30px;background:rgba(140,175,220,.25)}
+canvas{width:200px;height:40px}
+.eq{display:flex;gap:4px;align-items:flex-end;height:30px}
+.eq i{display:block;width:6px;background:#F5A524;border-radius:2px;animation:e .9s ease-in-out infinite alternate}
+@keyframes e{from{height:6px}to{height:30px}}
+.ch{color:#C9D6E8}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;h&quot;&gt;&lt;div class=&quot;led&quot;&gt;&lt;/div&gt;&lt;span class=&quot;lv&quot;&gt;LIVE&lt;/span&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;canvas id=&quot;w&quot; width=&quot;400&quot; height=&quot;80&quot;&gt;&lt;/canvas&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;div class=&quot;eq&quot;&gt;&lt;i style=&quot;animation-delay:-.1s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.5s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.3s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.7s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.2s&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;span class=&quot;ch&quot;&gt;SEC&lt;/span&gt;&lt;span&gt;08/13&lt;/span&gt;&lt;/div&gt;
+&lt;script&gt;
+const c=document.getElementById(&#x27;w&#x27;),x=c.getContext(&#x27;2d&#x27;);let t=0;
+function f(){t+=.05;x.clearRect(0,0,400,80);x.strokeStyle=&#x27;rgba(34,211,238,.18)&#x27;;x.lineWidth=1;for(let i=0;i&lt;400;i+=40){x.beginPath();x.moveTo(i,0);x.lineTo(i,80);x.stroke()}
+x.strokeStyle=&#x27;#22D3EE&#x27;;x.lineWidth=3;x.shadowColor=&#x27;#22D3EE&#x27;;x.shadowBlur=8;x.beginPath();
+for(let i=0;i&lt;=400;i+=4){const k=i/400;const y=40+Math.sin(k*18+t*3)*14*Math.sin(k*3+t)+Math.sin(k*47-t*5)*4;i?x.lineTo(i,y):x.moveTo(i,y)}x.stroke();x.shadowBlur=0;requestAnimationFrame(f)}f();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<div class="glow" style="left:-560px;top:-420px"></div>
+<p class="eyebrow">07 · אבטחה</p>
+<h2>אבטחה: תוכנית בדיקה</h2>
+<p class="sub">מה בודקים, ואיך מוכיחים שזה עובד · אחראים: בהאא ודרבאשי</p>
+<div class="sec-sum rise" style="--i:1">
+<div class="shield"><svg aria-label="מגן" width="110" height="128" viewBox="0 0 110 128">
+<path d="M55 4 L102 22 L102 62 C102 94 80 114 55 124 C30 114 8 94 8 62 L8 22 Z" fill="#0B1E2C" stroke="#22D3EE" stroke-width="3"/>
+<path d="M55 20 L88 33 L88 62 C88 86 73 101 55 109 C37 101 22 86 22 62 L22 33 Z" fill="none" stroke="#22D3EE" stroke-opacity="0.35" stroke-width="2"/>
+<path d="M38 64 L51 77 L74 52" fill="none" stroke="#22D3EE" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></div>
+<div class="sumbox"><p class="v ok">2</p><p>קיים ורץ היום בבדיקות האוטומטיות</p></div>
+<div class="sumbox"><p class="v part">1</p><p>חלקי</p></div>
+<div class="sumbox"><p class="v plan">5</p><p>מתוכנן: נוסיף ל-CI או נבדוק ידנית</p></div>
+</div>
+<div class="sec-rows">
+<div class="srow rise" style="--i:2"><div class="ico"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6"/><path d="M15.5 7.5l3 3L22 7l-3-3"/></svg></div><h3>הרשאות בשרת</h3><p class="d">מטריצת הרשאות: כל תפקיד מול כל פעולה בשרת, בבדיקות אינטגרציה</p><p class="pill ok">קיים</p></div>
+<div class="srow rise" style="--i:3"><div class="ico amb"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><h3>משתמש לא מחובר</h3><p class="d">כל נקודת קצה דוחה טוקן חסר או מזויף, וכל עמוד מפנה לכניסה</p><p class="pill part">חלקי</p></div>
+<div class="srow rise" style="--i:4"><div class="ico"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div><h3>גישה ישירה למסד הנתונים</h3><p class="d">חוקי Firestore חוסמים כל גישה מהדפדפן, ובדיקות חוקים מוכיחות זאת</p><p class="pill ok">קיים</p></div>
+<div class="srow rise" style="--i:5"><div class="ico gry"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/></svg></div><h3>סודות בקוד</h3><p class="d">סריקת סודות אוטומטית בכל שינוי, ומפתחות רק במשתני סביבה</p><p class="pill plan">מתוכנן</p></div>
+<div class="srow rise" style="--i:6"><div class="ico gry"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></div><h3>ספריות פגיעות</h3><p class="d">סריקה אוטומטית של ספריות צד שלישי לפגיעויות ידועות</p><p class="pill plan">מתוכנן</p></div>
+<div class="srow rise" style="--i:7"><div class="ico gry"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div><h3>פרטיות</h3><p class="d">המיקום נקרא רק בצ’ק-אין, ואין נתוני תלמידים: בדיקה מקצה לקצה וסקירת קוד</p><p class="pill plan">מתוכנן</p></div>
+<div class="srow rise" style="--i:8"><div class="ico gry"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><h3>תלושי שכר</h3><p class="d">כל עובד רואה רק את התלוש שלו: בדיקות חוקי האחסון</p><p class="pill plan">מתוכנן</p></div>
+<div class="srow rise" style="--i:9"><div class="ico gry"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></div><h3>הצפנה וגיבוי</h3><p class="d">בדיקת הצפנת התעבורה אחרי הפריסה, ותרגיל שחזור מגיבוי</p><p class="pill plan">מתוכנן</p></div>
+</div>
+<div class="foot"><p class="brand">ציר · גרסת אלפא</p><p class="pg">08</p></div>
+<aside>זו תוכנית הבדיקה של האבטחה. כל שורה אומרת מה בודקים ואיך מוכיחים את זה. הרשאות בשרת וחסימת גישה ישירה למסד הנתונים כבר רצות היום בבדיקות האוטומטיות, ודחיית משתמש לא מחובר נבדקת חלקית. את השאר נוסיף ל-CI או נבדוק ידנית, לפי לוח הזמנים בסוף המצגת.</aside>
+</section>
+<section id="ux" class="slide statement" data-transition="fade" style="display:flex;flex-direction:column;justify-content:center">
+<div class="grid-h"></div>
+<div class="grid-v"></div>
+<iframe class="xe" style="position:absolute;left:128px;top:120px;width:640px;height:68px;border:0;background:transparent" sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;
+html,body{margin:0;background:transparent;overflow:hidden}
+.h{box-sizing:border-box;height:64px;width:636px;border:1px solid rgba(34,211,238,.35);border-radius:14px;background:rgba(8,16,30,.75);display:flex;align-items:center;gap:16px;padding:0 18px;font-family:Consolas,&quot;Courier New&quot;,monospace;font-size:24px;color:#9AABC2;direction:ltr}
+.led{width:12px;height:12px;border-radius:50%;background:#22D3EE;box-shadow:0 0 12px #22D3EE;animation:b 1.4s ease-in-out infinite alternate}
+@keyframes b{from{opacity:.35}to{opacity:1}}
+.lv{color:#22D3EE;font-weight:700}
+.sep{width:1px;height:30px;background:rgba(140,175,220,.25)}
+canvas{width:200px;height:40px}
+.eq{display:flex;gap:4px;align-items:flex-end;height:30px}
+.eq i{display:block;width:6px;background:#F5A524;border-radius:2px;animation:e .9s ease-in-out infinite alternate}
+@keyframes e{from{height:6px}to{height:30px}}
+.ch{color:#C9D6E8}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;h&quot;&gt;&lt;div class=&quot;led&quot;&gt;&lt;/div&gt;&lt;span class=&quot;lv&quot;&gt;LIVE&lt;/span&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;canvas id=&quot;w&quot; width=&quot;400&quot; height=&quot;80&quot;&gt;&lt;/canvas&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;div class=&quot;eq&quot;&gt;&lt;i style=&quot;animation-delay:-.1s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.5s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.3s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.7s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.2s&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;span class=&quot;ch&quot;&gt;UX&lt;/span&gt;&lt;span&gt;09/13&lt;/span&gt;&lt;/div&gt;
+&lt;script&gt;
+const c=document.getElementById(&#x27;w&#x27;),x=c.getContext(&#x27;2d&#x27;);let t=0;
+function f(){t+=.05;x.clearRect(0,0,400,80);x.strokeStyle=&#x27;rgba(34,211,238,.18)&#x27;;x.lineWidth=1;for(let i=0;i&lt;400;i+=40){x.beginPath();x.moveTo(i,0);x.lineTo(i,80);x.stroke()}
+x.strokeStyle=&#x27;#22D3EE&#x27;;x.lineWidth=3;x.shadowColor=&#x27;#22D3EE&#x27;;x.shadowBlur=8;x.beginPath();
+for(let i=0;i&lt;=400;i+=4){const k=i/400;const y=40+Math.sin(k*18+t*3)*14*Math.sin(k*3+t)+Math.sin(k*47-t*5)*4;i?x.lineTo(i,y):x.moveTo(i,y)}x.stroke();x.shadowBlur=0;requestAnimationFrame(f)}f();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<svg aria-label="איור: חלון ממשק עם סמן" width="760" height="560" viewBox="0 0 760 560" style="position:absolute;left:150px;top:260px">
+<rect x="20" y="20" width="700" height="480" rx="22" fill="#0A1626" stroke="#22D3EE" stroke-opacity="0.5" stroke-width="2"/>
+<rect x="20" y="20" width="700" height="54" rx="22" fill="#112338"/>
+<rect x="20" y="52" width="700" height="22" fill="#112338"/>
+<circle cx="60" cy="47" r="8" fill="#3B4C68"/><circle cx="88" cy="47" r="8" fill="#3B4C68"/><circle cx="116" cy="47" r="8" fill="#3B4C68"/>
+<rect x="470" y="110" width="210" height="350" rx="14" fill="#122A40"/>
+<rect x="495" y="140" width="160" height="16" rx="8" fill="#22D3EE" fill-opacity="0.6"/>
+<rect x="495" y="176" width="120" height="12" rx="6" fill="#3B4C68"/>
+<rect x="495" y="206" width="140" height="12" rx="6" fill="#3B4C68"/>
+<rect x="495" y="236" width="100" height="12" rx="6" fill="#3B4C68"/>
+<rect x="60" y="110" width="380" height="160" rx="14" fill="#122A40"/>
+<rect x="90" y="140" width="220" height="18" rx="9" fill="#E8EEF6" fill-opacity="0.8"/>
+<rect x="90" y="176" width="300" height="12" rx="6" fill="#3B4C68"/>
+<rect x="90" y="204" width="260" height="12" rx="6" fill="#3B4C68"/>
+<rect x="60" y="292" width="180" height="168" rx="14" fill="#122A40"/>
+<rect x="260" y="292" width="180" height="168" rx="14" fill="#2A1F0A" stroke="#F5A524" stroke-width="2"/>
+<rect x="290" y="400" width="120" height="36" rx="18" fill="#F5A524"/>
+<g transform="translate(372 404)">
+<path d="M0 0 L0 44 L12 33 L20 52 L28 48 L20 30 L36 30 Z" fill="#E8EEF6" stroke="#0A0F1A" stroke-width="2"/>
+<animateMotion dur="7s" repeatCount="indefinite" path="M0 0 C-72 -104 -172 -184 -222 -254 L188 -264 L188 -104 L0 0"/>
+</g>
+<circle cx="350" cy="418" r="26" fill="none" stroke="#F5A524" stroke-width="3" opacity="0">
+<animate attributeName="opacity" dur="2s" begin="0.6s" repeatCount="indefinite" values="0;0.9;0" keyTimes="0;0.2;1"/>
+</circle>
+</svg>
+<p class="eyebrow rise" style="--i:0">08 · חוויית משתמש</p>
+<h1 class="st-title rise" style="--i:1">חוויית<br>משתמש</h1>
+<div class="foot"><p class="brand">ציר · גרסת אלפא</p><p class="pg">09</p></div>
+<aside>חוויית המשתמש היא תחום הרוחב של דרבאשי. בשני השקפים הבאים: מה כבר עשינו בקוד, ואיך נבדוק את זה עם המשתמשים עצמם.</aside>
+</section>
+<section class="slide alt" id="ux-how" data-transition="fade">
+<div class="grid-h"></div>
+<div class="grid-v"></div>
+<iframe class="xe" style="position:absolute;left:128px;top:120px;width:640px;height:68px;border:0;background:transparent" sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;
+html,body{margin:0;background:transparent;overflow:hidden}
+.h{box-sizing:border-box;height:64px;width:636px;border:1px solid rgba(34,211,238,.35);border-radius:14px;background:rgba(8,16,30,.75);display:flex;align-items:center;gap:16px;padding:0 18px;font-family:Consolas,&quot;Courier New&quot;,monospace;font-size:24px;color:#9AABC2;direction:ltr}
+.led{width:12px;height:12px;border-radius:50%;background:#22D3EE;box-shadow:0 0 12px #22D3EE;animation:b 1.4s ease-in-out infinite alternate}
+@keyframes b{from{opacity:.35}to{opacity:1}}
+.lv{color:#22D3EE;font-weight:700}
+.sep{width:1px;height:30px;background:rgba(140,175,220,.25)}
+canvas{width:200px;height:40px}
+.eq{display:flex;gap:4px;align-items:flex-end;height:30px}
+.eq i{display:block;width:6px;background:#F5A524;border-radius:2px;animation:e .9s ease-in-out infinite alternate}
+@keyframes e{from{height:6px}to{height:30px}}
+.ch{color:#C9D6E8}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;h&quot;&gt;&lt;div class=&quot;led&quot;&gt;&lt;/div&gt;&lt;span class=&quot;lv&quot;&gt;LIVE&lt;/span&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;canvas id=&quot;w&quot; width=&quot;400&quot; height=&quot;80&quot;&gt;&lt;/canvas&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;div class=&quot;eq&quot;&gt;&lt;i style=&quot;animation-delay:-.1s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.5s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.3s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.7s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.2s&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;span class=&quot;ch&quot;&gt;UX·HOW&lt;/span&gt;&lt;span&gt;10/13&lt;/span&gt;&lt;/div&gt;
+&lt;script&gt;
+const c=document.getElementById(&#x27;w&#x27;),x=c.getContext(&#x27;2d&#x27;);let t=0;
+function f(){t+=.05;x.clearRect(0,0,400,80);x.strokeStyle=&#x27;rgba(34,211,238,.18)&#x27;;x.lineWidth=1;for(let i=0;i&lt;400;i+=40){x.beginPath();x.moveTo(i,0);x.lineTo(i,80);x.stroke()}
+x.strokeStyle=&#x27;#22D3EE&#x27;;x.lineWidth=3;x.shadowColor=&#x27;#22D3EE&#x27;;x.shadowBlur=8;x.beginPath();
+for(let i=0;i&lt;=400;i+=4){const k=i/400;const y=40+Math.sin(k*18+t*3)*14*Math.sin(k*3+t)+Math.sin(k*47-t*5)*4;i?x.lineTo(i,y):x.moveTo(i,y)}x.stroke();x.shadowBlur=0;requestAnimationFrame(f)}f();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<div class="glow" style="left:-600px;top:-300px"></div>
+<p class="eyebrow">08 · חוויית משתמש</p>
+<h2>איך דאגנו לחוויית המשתמש</h2>
+<p class="sub">שש החלטות שליוו אותנו מהשורה הראשונה של הקוד, ואיך אנחנו יודעים שהן מתקיימות</p>
+<div class="uxg">
+<div class="uxc rise" style="--i:1"><div class="uxc-top"><div class="ico"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3"/><path d="M21 12H9"/><path d="M21 18H7"/></svg></div><h3>עברית, מימין לשמאל, מההתחלה</h3></div><p class="uxc-d">כל עמוד בעברית ומימין לשמאל, מוגדר פעם אחת לכל האתר. תאריכים <bdi>dd/mm/yyyy</bdi>, שעון של 24 שעות וסכומים ב-₪.</p><p class="proof"><span aria-hidden="true">✓</span> כללי ESLint חוסמים כיוון שגוי ותאריך בתבנית לא ישראלית</p></div>
+<div class="uxc rise" style="--i:2"><div class="uxc-top"><div class="ico"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M16 11l2 2 4-4"/></svg></div><h3>כל תפקיד רואה רק את שלו</h3></div><p class="uxc-d">לשוניות ועמוד בית לפי התפקיד. מי שיש לו כמה תפקידים עובר ביניהם בלחיצה, בלי מסכים שלא נוגעים לו.</p><p class="proof"><span aria-hidden="true">✓</span> מטריצת ההרשאות נבדקת: כל תפקיד מול כל פעולה</p></div>
+<div class="uxc rise" style="--i:3"><div class="uxc-top"><div class="ico"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></div><h3>המדריך עובד מהטלפון</h3></div><p class="uxc-d">צ׳ק-אין, יציאה ודיווח מהטלפון, בלי להתקין אפליקציה. כפתור גדול אחד לפעולה העיקרית בכל מסך.</p><p class="proof"><span aria-hidden="true">✓</span> כל בדיקות הקצה לקצה רצות גם במסך טלפון</p></div>
+<div class="uxc rise" style="--i:4"><div class="uxc-top"><div class="ico"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a6 6 0 0 0 6-6c0-4.4-4.5-8.6-10-8.6z"/></svg></div><h3>שפה עיצובית אחת</h3></div><p class="uxc-d">צבעי מונא, גופן Frank Ruhl Libre עם תמיכה בשמות בערבית, מצב בהיר וכהה, ורכיבים משותפים לכל המסכים.</p><p class="proof"><span aria-hidden="true">✓</span> מסמך מערכת עיצוב, ואין צבעים קשיחים בקוד</p></div>
+<div class="uxc rise" style="--i:5"><div class="uxc-top"><div class="ico"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v4"/><path d="M12 14h.01"/></svg></div><h3>טקסט שאומר מה לעשות</h3></div><p class="uxc-d">שגיאות בעברית שמצביעות על המקום (״יש להזין נושא במפגש 2״), אישור לפני השבתה, ויומן פעולות שנקרא כמו משפט.</p><p class="proof"><span aria-hidden="true">✓</span> אותם כללי בדיקה בדפדפן ובשרת</p></div>
+<div class="uxc rise" style="--i:6"><div class="uxc-top"><div class="ico"><svg class="xi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></div><h3>נגישות ומקלדת</h3></div><p class="uxc-d">הכול זמין גם מהמקלדת, כולל לוח הזמינות. לכל שדה וכפתור יש שם נגיש, והודעות מצב מוקראות לקורא מסך.</p><p class="proof"><span aria-hidden="true">✓</span> הבדיקות מוצאות כל רכיב לפי השם הנגיש שלו</p></div>
+</div>
+<div class="foot"><p class="brand">ציר · גרסת אלפא</p><p class="pg">10</p></div>
+<aside>לא השארנו את חוויית המשתמש לסוף. שש ההחלטות האלה נקבעו בהתחלה, וכל אחת נאכפת או נבדקת אוטומטית.
+עברית ומימין לשמאל מוגדרים פעם אחת לכל האתר, ו-ESLint חוסם קוד שישבור את זה.
+כל משתמש רואה רק את מה שנוגע לתפקיד שלו.
+המדריך, שרוב הזמן בשטח, עושה הכול מהטלפון.
+שפה עיצובית אחת עם הצבעים של מונא, מצב בהיר וכהה.
+הודעות שאומרות בדיוק מה לתקן ואיפה.
+ונגישות: מקלדת, שמות נגישים וקורא מסך. הבדיקות שלנו מוצאות רכיבים לפי השם הנגיש שלהם, אז אם שם חסר, הבדיקה נכשלת.</aside>
+</section>
+<section class="slide" id="ux-test" data-transition="fade">
+<div class="grid-h"></div>
+<div class="grid-v"></div>
+<iframe class="xe" style="position:absolute;left:128px;top:120px;width:640px;height:68px;border:0;background:transparent" sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;
+html,body{margin:0;background:transparent;overflow:hidden}
+.h{box-sizing:border-box;height:64px;width:636px;border:1px solid rgba(34,211,238,.35);border-radius:14px;background:rgba(8,16,30,.75);display:flex;align-items:center;gap:16px;padding:0 18px;font-family:Consolas,&quot;Courier New&quot;,monospace;font-size:24px;color:#9AABC2;direction:ltr}
+.led{width:12px;height:12px;border-radius:50%;background:#22D3EE;box-shadow:0 0 12px #22D3EE;animation:b 1.4s ease-in-out infinite alternate}
+@keyframes b{from{opacity:.35}to{opacity:1}}
+.lv{color:#22D3EE;font-weight:700}
+.sep{width:1px;height:30px;background:rgba(140,175,220,.25)}
+canvas{width:200px;height:40px}
+.eq{display:flex;gap:4px;align-items:flex-end;height:30px}
+.eq i{display:block;width:6px;background:#F5A524;border-radius:2px;animation:e .9s ease-in-out infinite alternate}
+@keyframes e{from{height:6px}to{height:30px}}
+.ch{color:#C9D6E8}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;h&quot;&gt;&lt;div class=&quot;led&quot;&gt;&lt;/div&gt;&lt;span class=&quot;lv&quot;&gt;LIVE&lt;/span&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;canvas id=&quot;w&quot; width=&quot;400&quot; height=&quot;80&quot;&gt;&lt;/canvas&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;div class=&quot;eq&quot;&gt;&lt;i style=&quot;animation-delay:-.1s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.5s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.3s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.7s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.2s&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;span class=&quot;ch&quot;&gt;UX·TEST&lt;/span&gt;&lt;span&gt;11/13&lt;/span&gt;&lt;/div&gt;
+&lt;script&gt;
+const c=document.getElementById(&#x27;w&#x27;),x=c.getContext(&#x27;2d&#x27;);let t=0;
+function f(){t+=.05;x.clearRect(0,0,400,80);x.strokeStyle=&#x27;rgba(34,211,238,.18)&#x27;;x.lineWidth=1;for(let i=0;i&lt;400;i+=40){x.beginPath();x.moveTo(i,0);x.lineTo(i,80);x.stroke()}
+x.strokeStyle=&#x27;#22D3EE&#x27;;x.lineWidth=3;x.shadowColor=&#x27;#22D3EE&#x27;;x.shadowBlur=8;x.beginPath();
+for(let i=0;i&lt;=400;i+=4){const k=i/400;const y=40+Math.sin(k*18+t*3)*14*Math.sin(k*3+t)+Math.sin(k*47-t*5)*4;i?x.lineTo(i,y):x.moveTo(i,y)}x.stroke();x.shadowBlur=0;requestAnimationFrame(f)}f();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<div class="glow amber" style="left:-420px;top:380px"></div>
+<p class="eyebrow">08 · חוויית משתמש</p>
+<h2>בודקים את זה עם המשתמשים</h2>
+<p class="sub">לא מסתפקים בדעה שלנו: בדיקת שמישות בשני סבבים, עם משתמשים מכל תפקיד</p>
+<div class="uxt">
+<div class="uxt-col rounds">
+<div class="round rise" style="--i:1"><div class="round-h"><p class="tag a">סבב 1</p><p class="round-d mono"><bdi dir="ltr">11–20/12</bdi></p></div><h3>לפני שהממשק ננעל</h3><p>מדריכים, רכזים, מנהל מחוז והנהלת חשבונות. 30 דקות לכל משתתף, חשיבה בקול, נתונים מדומים בלבד.</p></div>
+<div class="round ghost rise" style="--i:2"><div class="round-h"><p class="tag f">סבב 2</p><p class="round-d">סמסטר ב׳</p></div><h3>סקר שטח על המערכת העובדת</h3><p>כולל מפתחי תוכן, ושאלה אחת שחשובה לנו: מה יעצור אתכם מלהשתמש בזה בעבודה?</p></div>
+</div>
+<div class="uxt-col tasks fragment">
+<h3 class="col-h">המשימות</h3>
+<ol class="tlist">
+<li><span class="tn">1</span><p>רכז משבץ מדריך בלי התנגשות</p></li>
+<li><span class="tn">2</span><p>מדריך מוצא את המפגש, עושה צ׳ק-אין ומדווח</p></li>
+<li><span class="tn">3</span><p>צ׳ק-אין כשהמיקום נכשל</p></li>
+<li><span class="tn">4</span><p>מנהל מאשר נוכחות אחת ודוחה אחרת</p></li>
+<li><span class="tn">5</span><p>הנהלת חשבונות מייצאת חודש</p></li>
+</ol>
+</div>
+<div class="uxt-col goals fragment">
+<h3 class="col-h">היעדים</h3>
+<div class="goal"><p class="gv"><bdi dir="ltr">≥90%</bdi></p><p>מהמדריכים מסיימים צ׳ק-אין ודיווח בלי עזרה</p></div>
+<div class="goal"><p class="gv"><bdi dir="ltr">&lt;2</bdi> <span>דק׳</span></p><p>לשיבוץ מדריך</p></div>
+<div class="goal"><p class="gv"><bdi dir="ltr">SUS ≥70</bdi></p><p>שאלון שמישות סטנדרטי, עשר שאלות</p></div>
+</div>
+</div>
+<p class="uxt-note">כל בעיה מסווגת לפי חומרה: <b>חוסמת</b>, <b>מאטה</b> או <b>קוסמטית</b>. מתקנים ובודקים שוב.</p>
+<div class="foot"><p class="brand">ציר · גרסת אלפא</p><p class="pg">11</p></div>
+<aside>הדרך היחידה לדעת אם הממשק טוב היא לראות אנשים אמיתיים משתמשים בו.
+סבב ראשון בין 11 ל-20 בדצמבר, לפני שהממשק ננעל: משתתפים מכל תפקיד, חצי שעה כל אחד, הם חושבים בקול ואנחנו לא עוזרים אלא אם נתקעו.
+(לחיצה) חמש משימות שמכסות את הנתיב של האלפא.
+(לחיצה) והיעדים: 90% מהמדריכים מסיימים צ'ק-אין ודיווח לבד, שיבוץ בפחות משתי דקות, וציון SUS של 70 לפחות.
+סבב שני בסמסטר ב', על המערכת העובדת.</aside>
+</section>
+<section class="slide" id="timeline" data-transition="fade">
+<div class="grid-h"></div>
+<div class="grid-v"></div>
+<iframe class="xe" style="position:absolute;left:128px;top:120px;width:640px;height:68px;border:0;background:transparent" sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;
+html,body{margin:0;background:transparent;overflow:hidden}
+.h{box-sizing:border-box;height:64px;width:636px;border:1px solid rgba(34,211,238,.35);border-radius:14px;background:rgba(8,16,30,.75);display:flex;align-items:center;gap:16px;padding:0 18px;font-family:Consolas,&quot;Courier New&quot;,monospace;font-size:24px;color:#9AABC2;direction:ltr}
+.led{width:12px;height:12px;border-radius:50%;background:#22D3EE;box-shadow:0 0 12px #22D3EE;animation:b 1.4s ease-in-out infinite alternate}
+@keyframes b{from{opacity:.35}to{opacity:1}}
+.lv{color:#22D3EE;font-weight:700}
+.sep{width:1px;height:30px;background:rgba(140,175,220,.25)}
+canvas{width:200px;height:40px}
+.eq{display:flex;gap:4px;align-items:flex-end;height:30px}
+.eq i{display:block;width:6px;background:#F5A524;border-radius:2px;animation:e .9s ease-in-out infinite alternate}
+@keyframes e{from{height:6px}to{height:30px}}
+.ch{color:#C9D6E8}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;h&quot;&gt;&lt;div class=&quot;led&quot;&gt;&lt;/div&gt;&lt;span class=&quot;lv&quot;&gt;LIVE&lt;/span&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;canvas id=&quot;w&quot; width=&quot;400&quot; height=&quot;80&quot;&gt;&lt;/canvas&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;div class=&quot;eq&quot;&gt;&lt;i style=&quot;animation-delay:-.1s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.5s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.3s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.7s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.2s&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;span class=&quot;ch&quot;&gt;PLAN&lt;/span&gt;&lt;span&gt;12/13&lt;/span&gt;&lt;/div&gt;
+&lt;script&gt;
+const c=document.getElementById(&#x27;w&#x27;),x=c.getContext(&#x27;2d&#x27;);let t=0;
+function f(){t+=.05;x.clearRect(0,0,400,80);x.strokeStyle=&#x27;rgba(34,211,238,.18)&#x27;;x.lineWidth=1;for(let i=0;i&lt;400;i+=40){x.beginPath();x.moveTo(i,0);x.lineTo(i,80);x.stroke()}
+x.strokeStyle=&#x27;#22D3EE&#x27;;x.lineWidth=3;x.shadowColor=&#x27;#22D3EE&#x27;;x.shadowBlur=8;x.beginPath();
+for(let i=0;i&lt;=400;i+=4){const k=i/400;const y=40+Math.sin(k*18+t*3)*14*Math.sin(k*3+t)+Math.sin(k*47-t*5)*4;i?x.lineTo(i,y):x.moveTo(i,y)}x.stroke();x.shadowBlur=0;requestAnimationFrame(f)}f();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<p class="eyebrow">09 · לוח זמנים</p>
+<h2>לוח זמנים</h2>
+<div class="tl-legend"><div class="lg"><div class="d1"></div><p>אבן דרך של הקורס (מסגרת תכלת)</p></div><div class="lg"><div class="d2"></div><p>יעד של הצוות</p></div></div>
+<div class="tl">
+<div class="tl-line fade" style="--i:0"></div>
+<div class="ms up course rise" style="left:1374px;--i:1"><div class="card"><p class="dt">01/12</p><p class="t">בחינה בעל-פה: הגדרת האלפא והגאנט</p><p class="who">כל הצוות</p></div><div class="stem"></div><div class="nd"></div></div>
+<div class="ms dn rise" style="left:1221px;--i:2"><div class="nd"></div><div class="stem"></div><div class="card"><p class="dt">10/12</p><p class="t">הרשאות, משתמשים, יומן, בתי ספר, תוכניות וזמינות ב-100%</p><p class="who">כל הצוות</p></div></div>
+<div class="ms up rise" style="left:1069px;--i:3"><div class="card"><p class="dt">14/12</p><p class="t">שיבוץ מפגשים מוזג לענף הראשי</p><p class="who">זכי</p></div><div class="stem"></div><div class="nd"></div></div>
+<div class="ms dn rise" style="left:916px;--i:4"><div class="nd"></div><div class="stem"></div><div class="card"><p class="dt">18/12</p><p class="t">אבטחה: סריקת סודות וספריות ב-CI</p><p class="who">בהאא, דרבאשי</p></div></div>
+<div class="ms up rise" style="left:763px;--i:5"><div class="card"><p class="dt">20/12</p><p class="t">UX: בדיקת משתמשים ותיקונים</p><p class="who">דרבאשי</p></div><div class="stem"></div><div class="nd"></div></div>
+<div class="ms dn rise" style="left:611px;--i:6"><div class="nd"></div><div class="stem"></div><div class="card"><p class="dt">27/12</p><p class="t">שכר ולוח בקרה: שעות, אישור וייצוא</p><p class="who">ע’אנם</p></div></div>
+<div class="ms up course rise" style="left:458px;--i:7"><div class="card"><p class="dt">29/12</p><p class="t">האקתון: אלפא עובדת</p><p class="who">כל הצוות</p></div><div class="stem"></div><div class="nd"></div></div>
+<div class="ms dn course rise" style="left:305px;--i:8"><div class="nd"></div><div class="stem"></div><div class="card"><p class="dt">05/01</p><p class="t">הגשת איטרציה 1, בדיקות עומס ומקביליות</p><p class="who">בהאא, ע’אנם</p></div></div>
+<div class="ms up rise" style="left:153px;--i:9"><div class="card"><p class="dt">11/01</p><p class="t">הקשחה וחזרה על ההדגמה</p><p class="who">כל הצוות</p></div><div class="stem"></div><div class="nd"></div></div>
+<div class="ms dn course rise" style="left:0px;--i:10"><div class="nd"></div><div class="stem"></div><div class="card"><p class="dt">12/01</p><p class="t">הדגמת האלפא ללקוח</p><p class="who">כל הצוות</p></div></div>
+</div>
+<iframe class="xe" style="position:absolute;left:128px;top:609px;width:1664px;height:32px;border:0;background:transparent" sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;style&gt;html,body{margin:0;background:transparent;overflow:hidden}canvas{width:1664px;height:32px}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;canvas id=&quot;c&quot; width=&quot;3328&quot; height=&quot;64&quot;&gt;&lt;/canvas&gt;&lt;script&gt;
+const c=document.getElementById(&#x27;c&#x27;),x=c.getContext(&#x27;2d&#x27;);x.scale(2,2);let p=1700;
+function f(){p-=3.2;if(p&lt;-200)p=1800;x.clearRect(0,0,1664,32);const g=x.createLinearGradient(p,0,p+220,0);g.addColorStop(0,&#x27;rgba(232,251,255,1)&#x27;);g.addColorStop(.15,&#x27;rgba(34,211,238,.8)&#x27;);g.addColorStop(1,&#x27;rgba(34,211,238,0)&#x27;);x.fillStyle=g;x.fillRect(p,14,220,4);x.shadowColor=&#x27;#22D3EE&#x27;;x.shadowBlur=16;x.fillStyle=&#x27;#FFFFFF&#x27;;x.beginPath();x.arc(p,16,5,0,7);x.fill();x.shadowBlur=0;requestAnimationFrame(f)}f();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<div class="foot"><p class="brand">ציר · גרסת אלפא</p><p class="pg">12</p></div>
+<aside>הנקודות התכולות הן אבני הדרך של הקורס, והכתומות הן היעדים שקבענו לעצמנו בדרך. המטרה: כל המודולים של האלפא מוכנים ומוזגו לפני ההאקתון ב-29/12, ואחריו רק בדיקות, הקשחה וחזרה על ההדגמה עד 12/01.</aside>
+</section>
+<section class="slide" id="thanks" data-transition="fade" style="padding:128px">
+<div class="grid-h"></div>
+<div class="grid-v"></div>
+<div class="glow" style="left:-80px;top:0px"></div>
+<iframe class="xe" style="position:absolute;left:128px;top:120px;width:640px;height:68px;border:0;background:transparent" sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;
+html,body{margin:0;background:transparent;overflow:hidden}
+.h{box-sizing:border-box;height:64px;width:636px;border:1px solid rgba(34,211,238,.35);border-radius:14px;background:rgba(8,16,30,.75);display:flex;align-items:center;gap:16px;padding:0 18px;font-family:Consolas,&quot;Courier New&quot;,monospace;font-size:24px;color:#9AABC2;direction:ltr}
+.led{width:12px;height:12px;border-radius:50%;background:#22D3EE;box-shadow:0 0 12px #22D3EE;animation:b 1.4s ease-in-out infinite alternate}
+@keyframes b{from{opacity:.35}to{opacity:1}}
+.lv{color:#22D3EE;font-weight:700}
+.sep{width:1px;height:30px;background:rgba(140,175,220,.25)}
+canvas{width:200px;height:40px}
+.eq{display:flex;gap:4px;align-items:flex-end;height:30px}
+.eq i{display:block;width:6px;background:#F5A524;border-radius:2px;animation:e .9s ease-in-out infinite alternate}
+@keyframes e{from{height:6px}to{height:30px}}
+.ch{color:#C9D6E8}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div class=&quot;h&quot;&gt;&lt;div class=&quot;led&quot;&gt;&lt;/div&gt;&lt;span class=&quot;lv&quot;&gt;LIVE&lt;/span&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;canvas id=&quot;w&quot; width=&quot;400&quot; height=&quot;80&quot;&gt;&lt;/canvas&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;div class=&quot;eq&quot;&gt;&lt;i style=&quot;animation-delay:-.1s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.5s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.3s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.7s&quot;&gt;&lt;/i&gt;&lt;i style=&quot;animation-delay:-.2s&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;div class=&quot;sep&quot;&gt;&lt;/div&gt;&lt;span class=&quot;ch&quot;&gt;END&lt;/span&gt;&lt;span&gt;13/13&lt;/span&gt;&lt;/div&gt;
+&lt;script&gt;
+const c=document.getElementById(&#x27;w&#x27;),x=c.getContext(&#x27;2d&#x27;);let t=0;
+function f(){t+=.05;x.clearRect(0,0,400,80);x.strokeStyle=&#x27;rgba(34,211,238,.18)&#x27;;x.lineWidth=1;for(let i=0;i&lt;400;i+=40){x.beginPath();x.moveTo(i,0);x.lineTo(i,80);x.stroke()}
+x.strokeStyle=&#x27;#22D3EE&#x27;;x.lineWidth=3;x.shadowColor=&#x27;#22D3EE&#x27;;x.shadowBlur=8;x.beginPath();
+for(let i=0;i&lt;=400;i+=4){const k=i/400;const y=40+Math.sin(k*18+t*3)*14*Math.sin(k*3+t)+Math.sin(k*47-t*5)*4;i?x.lineTo(i,y):x.moveTo(i,y)}x.stroke();x.shadowBlur=0;requestAnimationFrame(f)}f();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<iframe class="xe" style="position:absolute;left:40px;top:210px;width:880px;height:700px;border:0;background:transparent" sandbox="allow-scripts" srcdoc="&lt;!doctype html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;style&gt;html,body{margin:0;background:transparent;overflow:hidden}canvas{width:880px;height:700px;display:block}&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;canvas id=&quot;c&quot; width=&quot;1760&quot; height=&quot;1400&quot;&gt;&lt;/canvas&gt;&lt;script&gt;
+const c=document.getElementById(&#x27;c&#x27;),x=c.getContext(&#x27;2d&#x27;);x.scale(2,2);
+const W=880,H=700,cx=440,cy=330,F=&#x27;&quot;Segoe UI&quot;,&quot;Arial Hebrew&quot;,Arial,sans-serif&#x27;;
+const L=[&#x27;רכזים&#x27;,&#x27;מדריכים&#x27;,&#x27;בתי ספר&#x27;,&#x27;תוכניות&#x27;,&#x27;שעות&#x27;,&#x27;מנהל מחוז&#x27;];
+const N=L.map((t,i)=&gt;{const a=-Math.PI/2+i*Math.PI/3;return{t,x:cx+Math.cos(a)*330,y:cy+Math.sin(a)*235,p:0}});
+const E=[];N.forEach((n,i)=&gt;{E.push([-1,i]);E.push([i,(i+1)%6])});
+const P=[];function spawn(){const e=E[(Math.random()*E.length)|0];P.push({e,t:0,s:.004+Math.random()*.006,r:Math.random()&lt;.5,c:Math.random()&lt;.65?&#x27;#22D3EE&#x27;:&#x27;#F5A524&#x27;})}
+for(let i=0;i&lt;14;i++){spawn();P[i].t=Math.random()}
+function pt(k){return k&lt;0?{x:cx,y:cy}:N[k]}
+let hubP=0,T=0;
+function f(){T+=1;x.clearRect(0,0,W,H);
+for(let r=0;r&lt;3;r++){x.save();x.translate(cx,cy);x.rotate((T/600)*(r%2?-1:1));x.strokeStyle=&#x27;rgba(34,211,238,&#x27;+(.22-r*.05)+&#x27;)&#x27;;x.lineWidth=1.2;x.setLineDash([4+r*6,10+r*4]);x.beginPath();x.ellipse(0,0,130+r*70,100+r*52,0,0,Math.PI*2);x.stroke();x.restore()}
+x.setLineDash([]);
+E.forEach(([a,b])=&gt;{const A=pt(a),B=pt(b);x.strokeStyle=a&lt;0?&#x27;rgba(120,175,230,.30)&#x27;:&#x27;rgba(120,175,230,.14)&#x27;;x.lineWidth=a&lt;0?1.6:1.2;x.beginPath();x.moveTo(A.x,A.y);x.lineTo(B.x,B.y);x.stroke()});
+for(let i=P.length-1;i&gt;=0;i--){const p=P[i];p.t+=p.s;const[a,b]=p.e;let A=pt(a),B=pt(b);if(p.r){const q=A;A=B;B=q}
+if(p.t&gt;=1){const tgt=p.r?a:b;if(tgt&lt;0)hubP=1;else N[tgt].p=1;P.splice(i,1);spawn();continue}
+const X=A.x+(B.x-A.x)*p.t,Y=A.y+(B.y-A.y)*p.t;x.shadowColor=p.c;x.shadowBlur=14;x.fillStyle=p.c;x.beginPath();x.arc(X,Y,4.2,0,7);x.fill();x.shadowBlur=0}
+N.forEach(n=&gt;{n.p*=.95;if(n.p&gt;.02){x.strokeStyle=&#x27;rgba(245,165,36,&#x27;+n.p+&#x27;)&#x27;;x.lineWidth=2;x.beginPath();x.arc(n.x,n.y,30+(1-n.p)*26,0,7);x.stroke()}
+x.fillStyle=&#x27;#0F1828&#x27;;x.strokeStyle=&#x27;#3FA9C9&#x27;;x.lineWidth=2;x.beginPath();x.arc(n.x,n.y,26,0,7);x.fill();x.stroke();
+x.fillStyle=&#x27;#22D3EE&#x27;;x.beginPath();x.arc(n.x,n.y,7,0,7);x.fill();
+x.direction=&#x27;rtl&#x27;;x.textAlign=&#x27;center&#x27;;x.font=&#x27;600 26px &#x27;+F;x.fillStyle=&#x27;#C9D6E8&#x27;;x.fillText(n.t,n.x,n.y+(n.y&lt;cy-50?-42:62))});
+hubP*=.94;const g=x.createRadialGradient(cx,cy,10,cx,cy,120);g.addColorStop(0,&#x27;rgba(34,211,238,.35)&#x27;);g.addColorStop(1,&#x27;rgba(34,211,238,0)&#x27;);x.fillStyle=g;x.beginPath();x.arc(cx,cy,120,0,7);x.fill();
+if(hubP&gt;.02){x.strokeStyle=&#x27;rgba(34,211,238,&#x27;+hubP+&#x27;)&#x27;;x.lineWidth=2.5;x.beginPath();x.arc(cx,cy,72+(1-hubP)*40,0,7);x.stroke()}
+x.fillStyle=&#x27;#0A1322&#x27;;x.strokeStyle=&#x27;#22D3EE&#x27;;x.lineWidth=3;x.beginPath();x.arc(cx,cy,70,0,7);x.fill();x.stroke();
+x.direction=&#x27;rtl&#x27;;x.textAlign=&#x27;center&#x27;;x.textBaseline=&#x27;middle&#x27;;x.font=&#x27;900 48px &#x27;+F;x.fillStyle=&#x27;#E8EEF6&#x27;;x.fillText(&#x27;ציר&#x27;,cx,cy+2);x.textBaseline=&#x27;alphabetic&#x27;;
+requestAnimationFrame(f)}
+f();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe>
+<p class="eyebrow rise" style="position:absolute;left:960px;top:170px;width:832px;color:#F5A524;--i:0">ציר · גרסת אלפא</p>
+<h1 class="thanks-title rise" style="position:absolute;left:960px;top:214px;width:832px;--i:1">תודה</h1>
+<p class="thanks-q rise" style="position:absolute;left:960px;top:478px;width:832px;margin:0;--i:2">שאלות?</p>
+<div class="names rise" style="position:absolute;left:960px;top:600px;width:832px;margin:0;--i:3"><p>בהאא</p><p>דרבאשי</p><p>זכי</p><p>ע’אנם</p></div>
+<svg style="position:absolute;left:972px;top:744px" aria-label="נתיב העבודה במערכת: תכנון, שיבוץ, נוכחות, אישור, דיווח" width="820" height="64" viewBox="0 0 820 64">
+<line x1="82" y1="32" x2="738" y2="32" stroke="#2A3A55" stroke-width="4" stroke-linecap="round"/>
+<line x1="246" y1="32" x2="738" y2="32" stroke="#F5A524" stroke-width="4" stroke-linecap="round"/>
+<circle cx="82" cy="32" r="22" fill="#0F1828" stroke="#6F8199" stroke-width="3"/>
+<circle cx="246" cy="32" r="22" fill="#2A1A02" stroke="#F5A524" stroke-width="3"/>
+<circle cx="410" cy="32" r="22" fill="#2A1A02" stroke="#F5A524" stroke-width="3"/>
+<circle cx="574" cy="32" r="22" fill="#2A1A02" stroke="#F5A524" stroke-width="3"/>
+<circle cx="738" cy="32" r="22" fill="#2A1A02" stroke="#F5A524" stroke-width="3"/>
+<circle cx="246" cy="32" r="7" fill="#F5A524"/>
+<circle cx="410" cy="32" r="7" fill="#F5A524"/>
+<circle cx="574" cy="32" r="7" fill="#F5A524"/>
+<circle cx="738" cy="32" r="7" fill="#F5A524"/>
+<circle cx="82" cy="32" r="7" fill="#6F8199"/>
+<circle cx="738" cy="32" r="6" fill="#FFFFFF" opacity="0">
+<animateMotion dur="4s" repeatCount="indefinite" path="M0 0 L-492 0"/>
+<animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;1;1;0" keyTimes="0;0.1;0.85;1"/>
+</circle>
+</svg>
+<div class="pipe-labels" style="position:absolute;left:972px;top:812px;width:820px">
+<p class="off">דיווח</p>
+<p>אישור</p>
+<p>נוכחות</p>
+<p>שיבוץ</p>
+<p>תכנון</p>
+</div>
+<div class="qr-card"><div class="qr-box"><svg class="qrsvg" role="img" aria-label="קוד QR למצגת" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" class="segno"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#0a0f1a" d="M2 2.5h7m3 0h1m2 0h3m3 0h1m2 0h7m-29 1h1m5 0h1m1 0h1m1 0h1m2 0h8m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m3 0h2m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m4 0h1m2 0h2m2 0h1m3 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m2 0h1m1 0h3m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h2m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-19 1h1m1 0h2m1 0h3m2 0h1m-21 1h1m1 0h1m1 0h1m1 0h1m6 0h1m1 0h3m2 0h1m3 0h1m2 0h1m-28 1h1m1 0h2m3 0h1m2 0h1m1 0h1m4 0h2m1 0h3m2 0h1m2 0h1m-29 1h2m2 0h3m1 0h1m3 0h1m1 0h1m1 0h1m3 0h1m2 0h2m1 0h3m-27 1h1m1 0h1m4 0h5m3 0h2m1 0h2m1 0h1m3 0h1m-26 1h1m1 0h1m1 0h1m3 0h2m1 0h1m3 0h1m1 0h4m2 0h1m1 0h2m-29 1h1m3 0h1m3 0h4m1 0h1m2 0h2m3 0h2m2 0h1m2 0h1m-27 1h2m2 0h6m2 0h1m2 0h2m2 0h2m2 0h1m1 0h2m-28 1h2m2 0h1m3 0h2m2 0h3m1 0h1m2 0h1m2 0h1m1 0h1m1 0h1m-27 1h1m2 0h1m1 0h1m3 0h1m1 0h7m2 0h3m1 0h1m1 0h2m-24 1h1m4 0h2m4 0h1m4 0h2m2 0h2m1 0h1m-29 1h1m2 0h4m1 0h3m2 0h1m2 0h2m2 0h3m4 0h2m-28 1h1m3 0h1m3 0h2m1 0h3m2 0h1m1 0h2m2 0h1m1 0h1m1 0h1m-28 1h1m1 0h1m1 0h3m2 0h3m2 0h2m1 0h1m2 0h5m-17 1h1m2 0h1m1 0h1m2 0h1m3 0h1m3 0h1m1 0h3m-29 1h7m3 0h1m3 0h1m1 0h1m1 0h3m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m3 0h1m2 0h1m1 0h6m3 0h2m-26 1h1m1 0h3m1 0h1m1 0h5m1 0h1m2 0h1m2 0h5m-25 1h1m1 0h3m1 0h1m2 0h1m2 0h2m2 0h1m2 0h1m3 0h2m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h2m1 0h1m5 0h1m1 0h2m2 0h3m2 0h1m-29 1h1m5 0h1m3 0h2m1 0h2m1 0h5m1 0h1m4 0h1m-28 1h7m1 0h1m2 0h1m3 0h8m4 0h2"/></svg></div><div><p class="qr-t">צפו במצגת בטלפון</p><p class="qr-u">ibraheemd47.github.io/tzir-alpha/</p></div></div>
+</section>
+
+</div>
+<div id="notes"></div>
+<div id="lb" role="dialog" aria-modal="true" aria-labelledby="lb-cap"><div class="lb-top"><p id="lb-cap"></p><p class="lb-hint">גללו לראות את כל העמוד · Esc לסגירה</p><button class="xbtn" id="lb-x" type="button" aria-label="סגירה">✕</button></div><div class="lb-scroll"><img id="lb-img" alt=""></div></div>
+<div id="qr" role="dialog" aria-modal="true" aria-label="קוד QR למצגת"><div class="qr-big"><svg class="qrsvg" role="img" aria-label="קוד QR למצגת" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" class="segno"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#0a0f1a" d="M2 2.5h7m3 0h1m2 0h3m3 0h1m2 0h7m-29 1h1m5 0h1m1 0h1m1 0h1m2 0h8m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m3 0h2m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m4 0h1m2 0h2m2 0h1m3 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m2 0h1m1 0h3m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h2m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-19 1h1m1 0h2m1 0h3m2 0h1m-21 1h1m1 0h1m1 0h1m1 0h1m6 0h1m1 0h3m2 0h1m3 0h1m2 0h1m-28 1h1m1 0h2m3 0h1m2 0h1m1 0h1m4 0h2m1 0h3m2 0h1m2 0h1m-29 1h2m2 0h3m1 0h1m3 0h1m1 0h1m1 0h1m3 0h1m2 0h2m1 0h3m-27 1h1m1 0h1m4 0h5m3 0h2m1 0h2m1 0h1m3 0h1m-26 1h1m1 0h1m1 0h1m3 0h2m1 0h1m3 0h1m1 0h4m2 0h1m1 0h2m-29 1h1m3 0h1m3 0h4m1 0h1m2 0h2m3 0h2m2 0h1m2 0h1m-27 1h2m2 0h6m2 0h1m2 0h2m2 0h2m2 0h1m1 0h2m-28 1h2m2 0h1m3 0h2m2 0h3m1 0h1m2 0h1m2 0h1m1 0h1m1 0h1m-27 1h1m2 0h1m1 0h1m3 0h1m1 0h7m2 0h3m1 0h1m1 0h2m-24 1h1m4 0h2m4 0h1m4 0h2m2 0h2m1 0h1m-29 1h1m2 0h4m1 0h3m2 0h1m2 0h2m2 0h3m4 0h2m-28 1h1m3 0h1m3 0h2m1 0h3m2 0h1m1 0h2m2 0h1m1 0h1m1 0h1m-28 1h1m1 0h1m1 0h3m2 0h3m2 0h2m1 0h1m2 0h5m-17 1h1m2 0h1m1 0h1m2 0h1m3 0h1m3 0h1m1 0h3m-29 1h7m3 0h1m3 0h1m1 0h1m1 0h3m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m3 0h1m2 0h1m1 0h6m3 0h2m-26 1h1m1 0h3m1 0h1m1 0h5m1 0h1m2 0h1m2 0h5m-25 1h1m1 0h3m1 0h1m2 0h1m2 0h2m2 0h1m2 0h1m3 0h2m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h2m1 0h1m5 0h1m1 0h2m2 0h3m2 0h1m-29 1h1m5 0h1m3 0h2m1 0h2m1 0h5m1 0h1m4 0h1m-28 1h7m1 0h1m2 0h1m3 0h8m4 0h2"/></svg><p>סרקו כדי לצפות במצגת בטלפון</p><p class="u">https://ibraheemd47.github.io/tzir-alpha/</p></div></div>
+<div id="aud" aria-label="ניווט במצגת"><button type="button" data-act="prev" aria-label="השקף הקודם">→ הקודם</button><button type="button" class="follow" data-act="follow" hidden></button><button type="button" data-act="next" aria-label="השקף הבא">הבא ←</button></div>
+<div id="toast" role="status"></div>
+
+<div class="ui"><span id="pg"></span> &nbsp;·&nbsp; → / Space / click: next · ←: back &nbsp;·&nbsp; N: notes &nbsp;·&nbsp; F: fullscreen &nbsp;·&nbsp; Q: QR<span id="live-ui"></span></div>
+<script>
+const S=[...document.querySelectorAll('#stage>section')];let cur=0,step=0;
+const st=document.getElementById('stage'),nt=document.getElementById('notes'),bar=document.getElementById('bar'),pg=document.getElementById('pg');
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform=`translate(${(innerWidth-1920*k)/2}px,${(innerHeight-1080*k)/2}px) scale(${k})`}
+addEventListener('resize',fit);fit();
+function frags(s){return [...s.querySelectorAll('.fragment')]}
+function show(i,back){S.forEach(s=>s.classList.remove('on'));cur=Math.max(0,Math.min(S.length-1,i));const s=S[cur];
+const fr=frags(s);fr.forEach(f=>f.classList.toggle('visible',!!back));step=back?fr.length:0;
+s.classList.add('on');s.querySelectorAll('svg').forEach(v=>{try{v.setCurrentTime(0)}catch(e){}});
+s.querySelectorAll('iframe.xe').forEach(f=>{if(!f.dataset.l){f.dataset.l=1}else{f.srcdoc=f.srcdoc}});
+const a=s.querySelector('aside');nt.textContent=a?a.textContent.trim():'';bar.style.width=((cur+1)/S.length*100)+'%';pg.textContent=(cur+1)+' / '+S.length;
+history.replaceState(null,'','#'+(cur+1))}
+function next(){const fr=frags(S[cur]);if(step<fr.length){fr[step].classList.add('visible');fr.forEach(f=>f.classList.remove('current-fragment'));fr[step].classList.add('current-fragment');step++}else if(cur<S.length-1)show(cur+1)}
+function prev(){const fr=frags(S[cur]);if(step>0){step--;fr[step].classList.remove('visible')}else if(cur>0)show(cur-1,true)}
+addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}
+else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}
+else if(e.key==='Home')show(0);else if(e.key==='End')show(S.length-1);
+else if(e.key==='n'||e.key==='N'||e.key==='נ')nt.classList.toggle('on');
+else if(e.key==='f'||e.key==='F'||e.key==='כ'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}});
+addEventListener('click',e=>{if(e.target.closest('#notes'))return;next()});
+show((parseInt(location.hash.slice(1))||1)-1);
+
+/* ---- zoomable screenshots, QR, and live follow (presenter → audience) ---- */
+const RELAY='https://ntfy.sh/tzir-alpha-7a3c51ed00ad';
+const PRESENTER=new URLSearchParams(location.search).has('presenter');
+const lb=document.getElementById('lb'),lbImg=document.getElementById('lb-img'),lbCap=document.getElementById('lb-cap'),qr=document.getElementById('qr');
+const aud=document.getElementById('aud'),fbtn=aud.querySelector('.follow'),toast=document.getElementById('toast');
+const ZOOMS={};document.querySelectorAll('.zoom').forEach(z=>ZOOMS[z.dataset.id]=z);
+let lbId=null,lbFrom=null,follow=!PRESENTER,live=false,latest=null,lastSent='';
+function openLb(id,user){const z=ZOOMS[id];if(!z)return;lbId=id;lbFrom=user?z:null;lbImg.src=z.dataset.full;lbImg.alt=z.querySelector('img').alt;lbImg.style.maxWidth=z.dataset.w+'px';lbCap.textContent=z.dataset.cap;lb.classList.add('on');lb.querySelector('.lb-scroll').scrollTop=0;document.getElementById('lb-x').focus({preventScroll:true});broadcast()}
+function closeLb(){if(!lbId)return;lbId=null;lb.classList.remove('on');if(lbFrom)lbFrom.focus({preventScroll:true});lbFrom=null;broadcast()}
+function toggleQr(on){qr.classList.toggle('on',on===undefined?!qr.classList.contains('on'):on)}
+function say(t,ms){toast.textContent=t;toast.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>toast.classList.remove('on'),ms||3500)}
+function broadcast(){if(!PRESENTER)return;const m=JSON.stringify({s:cur,f:step,z:lbId});if(m===lastSent)return;lastSent=m;fetch(RELAY,{method:'POST',body:m}).catch(()=>{})}
+const _show=show,_next=next,_prev=prev;
+show=function(i,b){_show(i,b);if(lbId)closeLb();broadcast()};
+next=function(){_next();broadcast()};
+prev=function(){_prev();broadcast()};
+function goTo(s,f){s=Math.max(0,Math.min(S.length-1,s|0));if(s!==cur)show(s);const fr=frags(S[cur]);f=Math.max(0,Math.min(fr.length,f|0));fr.forEach((x,i)=>x.classList.toggle('visible',i<f));step=f}
+function apply(m){if(!m||!follow)return;goTo(m.s,m.f);if(m.z&&ZOOMS[m.z]){if(lbId!==m.z)openLb(m.z,false)}else if(lbId)closeLb()}
+function updateAud(){fbtn.hidden=!live;fbtn.classList.toggle('on',follow);fbtn.classList.toggle('off',!follow);fbtn.textContent=follow?'עוקבים אחרי המציג':'חזרה למציג';fbtn.setAttribute('aria-pressed',String(follow))}
+function userNav(){if(!PRESENTER&&follow&&live){follow=false;updateAud();say('דפדוף חופשי. לחצו על ״חזרה למציג״ כדי לחזור לשקף שלו.')}}
+function onMsg(raw){let m;try{m=JSON.parse(raw)}catch(e){return}if(typeof m!=='object'||m===null)return;latest=m;if(!live){live=true;updateAud()}apply(m)}
+addEventListener('click',e=>{const t=e.target;
+ if(lb.classList.contains('on')){if(t.closest('#lb-x')||!t.closest('#lb-img'))closeLb();e.stopImmediatePropagation();return}
+ if(qr.classList.contains('on')){toggleQr(false);e.stopImmediatePropagation();return}
+ const z=t.closest('.zoom');if(z){openLb(z.dataset.id,true);e.stopImmediatePropagation();return}
+ const b=t.closest('#aud button');if(b){const a=b.dataset.act;if(a==='prev'){userNav();prev()}else if(a==='next'){userNav();next()}else if(a==='follow'){follow=!follow;updateAud();if(follow&&latest)apply(latest)}e.stopImmediatePropagation();return}
+ if(t.closest('#notes'))return;
+ if(!PRESENTER)e.stopImmediatePropagation();
+},true);
+addEventListener('keydown',e=>{
+ if(lb.classList.contains('on')){if(e.key==='Escape'){e.preventDefault();closeLb()}e.stopImmediatePropagation();return}
+ if(qr.classList.contains('on')){if(['Escape','q','Q','/'].includes(e.key)){e.preventDefault();toggleQr(false)}e.stopImmediatePropagation();return}
+ if(e.key==='q'||e.key==='Q'||e.key==='/'){e.preventDefault();toggleQr(true);e.stopImmediatePropagation();return}
+ if(document.activeElement&&document.activeElement.classList.contains('zoom')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openLb(document.activeElement.dataset.id,true);e.stopImmediatePropagation();return}
+ if(['ArrowRight','ArrowDown','PageDown',' ','Enter','ArrowLeft','ArrowUp','PageUp','Backspace','Home','End'].includes(e.key))userNav();
+},true);
+if(PRESENTER){document.getElementById('live-ui').textContent='  ·  ● LIVE: broadcasting';lastSent='';broadcast();setInterval(()=>{lastSent='';broadcast()},120000)}
+else{
+ aud.classList.add('on');updateAud();
+ fetch(RELAY+'/json?poll=1&since=6h').then(r=>r.ok?r.text():'').then(t=>{const l=t.trim().split('\n').filter(Boolean);if(l.length){try{onMsg(JSON.parse(l[l.length-1]).message)}catch(e){}}}).catch(()=>{});
+ try{const es=new EventSource(RELAY+'/sse');es.onmessage=e=>{try{const d=JSON.parse(e.data);if(d.event==='message')onMsg(d.message)}catch(x){}}}catch(e){}
+ if(matchMedia('(pointer:coarse)').matches&&innerHeight>innerWidth)say('טיפ: סובבו את הטלפון לרוחב כדי לראות את השקפים גדולים יותר.',5000);
+}
+</script>
+</body></html>
